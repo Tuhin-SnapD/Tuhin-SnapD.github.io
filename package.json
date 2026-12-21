@@ -1,0 +1,15 @@
+{
+  "name": "packet-run",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Packet Run - a small browser game: you are a request moving through a distributed system.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}
