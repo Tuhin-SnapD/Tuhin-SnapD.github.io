@@ -157,7 +157,13 @@ function nextChapter() {
   if (G.index >= CHAPTERS.length - 1) { showClosing(); return; }
   startChapter(G.index + 1);
 }
+// a long line needs longer on screen; a tap moves it along
+function lineDur() {
+  const ch = CHAPTERS[G.index];
+  return ch ? clamp(1.6 + ch.line.length / 34, 2.8, 6.5) : 2.8;
+}
 function press() {
+  if (G.state === 'line') { nextChapter(); return; }
   if (G.state !== 'play') return;
   G.chapter.press?.();
 }
@@ -175,7 +181,7 @@ function update(dt) {
   } else if (G.state === 'line') {
     G.lineT += dt;
     particles.update(dt * 0.5);
-    if (G.lineT > 2.4) nextChapter();
+    if (G.lineT > lineDur()) nextChapter();
   }
 }
 
@@ -238,7 +244,8 @@ function drawStamps(ctx) {
   }
   if (G.state === 'line') {
     const ch = CHAPTERS[G.index];
-    const a = clamp(Math.min(G.lineT / 0.4, (2.4 - G.lineT) / 0.5), 0, 1);
+    const dur = lineDur();
+    const a = clamp(Math.min(G.lineT / 0.4, (dur - G.lineT) / 0.5), 0, 1);
     ctx.fillStyle = 'rgba(6,8,15,' + (0.55 * a).toFixed(3) + ')';
     ctx.fillRect(0, 0, w, view.h);
     ctx.globalAlpha = a;
