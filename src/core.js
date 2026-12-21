@@ -37,6 +37,7 @@ export class Input {
   constructor(view) {
     this.view = view;
     this.down = false; this.x = 0; this.y = 0; this.grab = 0; this.hasPointer = false;
+    this.targetX = null;
     this.keys = new Set();
     this.onTap = null;
     const el = view.canvas;
@@ -47,18 +48,38 @@ export class Input {
     el.addEventListener('pointerdown', (e) => {
       const p = pos(e);
       this.down = true; this.hasPointer = true; this.x = p.x; this.y = p.y;
-      this.grab = 0;
+      this.targetX = p.x; this.grab = 0;
       el.setPointerCapture?.(e.pointerId);
       this.onTap?.(p);
     }, { passive: true });
     el.addEventListener('pointermove', (e) => {
       if (!this.down) return;
-      const p = pos(e); this.x = p.x; this.y = p.y;
+      const p = pos(e); this.x = p.x; this.y = p.y; this.targetX = p.x;
     }, { passive: true });
     const up = () => { this.down = false; };
     el.addEventListener('pointerup', up, { passive: true });
     el.addEventListener('pointercancel', up, { passive: true });
     el.addEventListener('pointerleave', up, { passive: true });
+    if (!window.PointerEvent) {
+      const tp = (t) => {
+        const r = el.getBoundingClientRect();
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      };
+      el.addEventListener('touchstart', (e) => {
+        const p = tp(e.touches[0]);
+        this.down = true; this.hasPointer = true; this.x = p.x; this.y = p.y;
+        this.targetX = p.x; this.grab = 0; this.onTap?.(p);
+        e.preventDefault();
+      }, { passive: false });
+      el.addEventListener('touchmove', (e) => {
+        if (!this.down) return;
+        const p = tp(e.touches[0]); this.x = p.x; this.y = p.y; this.targetX = p.x;
+        e.preventDefault();
+      }, { passive: false });
+      const tend = () => { this.down = false; };
+      el.addEventListener('touchend', tend, { passive: true });
+      el.addEventListener('touchcancel', tend, { passive: true });
+    }
     addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       this.keys.add(k);
@@ -83,13 +104,15 @@ export class Sfx {
     this.ac = null;
   }
   ensure() {
-    if (!this.ac) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      this.ac = new AC();
-    }
-    if (this.ac.state === 'suspended') this.ac.resume();
-    return this.ac;
+    try {
+      if (!this.ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ac = new AC();
+      }
+      if (this.ac.state === 'suspended') this.ac.resume();
+      return this.ac;
+    } catch (e) { this.ac = null; return null; }
   }
   set on_(v) { this.on = v; }
   toggle() {
