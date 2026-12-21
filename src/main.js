@@ -32,6 +32,7 @@ G.autopilotTarget = () => {
 G.steer = (dt, o) => {
   const p = G.player;
   let target = null;
+  if (input.down || input.axis()) G.autopilot = false;
   if (G.autopilot) target = G.autopilotTarget();
   else if (input.down) target = input.x + p.grab;
   else if (input.axis()) p.x = clamp(p.x + input.axis() * o.speed * dt, o.minX, o.maxX);
@@ -137,7 +138,7 @@ function startChapter(i) {
   hud.classList.remove('hidden');
   paintHud();
 }
-function startRun() { G.results = []; startChapter(0); sfx.ensure(); }
+function startRun() { G.results = []; G.autopilot = false; startChapter(0); sfx.ensure(); }
 function finishChapter() {
   G.results[G.index] = G.chapter.stumbles;
   G.state = 'line';
@@ -293,7 +294,7 @@ $('#mute').addEventListener('click', (e) => { e.stopPropagation(); toggleMute();
 function toggleMute() { const on = sfx.toggle(); $('#mute').style.opacity = on ? '1' : '.4'; }
 $('#mute').style.opacity = sfx.on ? '1' : '.4';
 
-input.onTap = () => { G.player.grab = clamp(G.player.x - input.x, -40, 40); press(); };
+input.onTap = () => { G.autopilot = false; G.player.grab = clamp(G.player.x - input.x, -40, 40); press(); };
 input.onKey = (k) => {
   if (k === 'm') toggleMute();
   if (k === 'p' || k === 'escape') { if (G.state === 'play') showPause(); else if (G.state === 'pause') { hidePanel(); G.state = 'play'; } }
@@ -324,4 +325,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.__transit = { G, startRun, startChapter, finishChapter, nextChapter, press, update, showClosing };
+window.__transit = { G, input, startRun, startChapter, finishChapter, nextChapter, press, update, showClosing };
