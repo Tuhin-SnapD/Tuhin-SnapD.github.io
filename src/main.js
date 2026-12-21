@@ -32,9 +32,9 @@ G.autopilotTarget = () => {
 G.steer = (dt, o) => {
   const p = G.player;
   let target = null;
-  if (input.down || input.axis()) G.autopilot = false;
+  if (input.targetX != null || input.axis()) G.autopilot = false;
   if (G.autopilot) target = G.autopilotTarget();
-  else if (input.down) target = input.x + p.grab;
+  else if (input.targetX != null) target = input.targetX + p.grab;
   else if (input.axis()) p.x = clamp(p.x + input.axis() * o.speed * dt, o.minX, o.maxX);
   if (target != null) p.x = clamp(lerp(p.x, clamp(target, o.minX, o.maxX), 1 - Math.exp(-15 * dt)), o.minX, o.maxX);
   p.trail.push({ x: p.x, y: p.y });
@@ -43,7 +43,15 @@ G.steer = (dt, o) => {
 
 // ---- hud -------------------------------------------------------------------
 let lastStumbles = -1, lastBar = -1;
+// first chapter only: say what to do, then get out of the way
+function paintHint() {
+  const el = document.getElementById('hint');
+  if (!el) return;
+  const show = G.state === 'play' && G.index === 0 && G.time < 4.2;
+  el.style.opacity = show ? '1' : '0';
+}
 function paintHud() {
+  paintHint();
   const ch = CHAPTERS[G.index];
   if (!ch) return;
   lvlEl.textContent = String(G.index + 1).padStart(2, '0');
