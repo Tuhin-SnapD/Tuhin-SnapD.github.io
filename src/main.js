@@ -100,7 +100,7 @@ function showClosing() {
     '<div class="rule"></div>' +
     '<div class="projs">' + projects + '</div>' +
     '<p class="small" style="margin-top:14px">' + clean + ' of ' + CHAPTERS.length + ' chapters clean. ' + links + '</p>' +
-    '<p class="small">Imagery: <a class="link" href="CREDITS.md">credits and licences</a>.</p>' +
+    '<p class="small">Imagery: <a class="link" href="https://github.com/Tuhin-SnapD/Tuhin-SnapD.github.io/blob/main/CREDITS.md">credits and licences</a>.</p>' +
     '<div class="row"><button class="cta" data-act="again">Run it again</button></div>'
   );
 }
