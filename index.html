@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Packet Run — a small game</title>
-<meta name="description" content="Packet Run: you are a request moving through a distributed system. Route the shards, keep the ledger balanced, trace the call. Three levels, two minutes." />
+<title>In Transit — Tuhin Chakrabarty</title>
+<meta name="description" content="In Transit: eleven places that made a software engineer. A short game about growing up in Boisar, school in Thane and Bharuch, Vadodara, FIITJEE, VIT Vellore, GIFT City, PayU, and now." />
 <meta name="theme-color" content="#070a18" />
 <meta name="color-scheme" content="dark" />
-<meta property="og:title" content="Packet Run" />
-<meta property="og:description" content="You are a request moving through a distributed system. Three short levels drawn from ShardX, ReconAI and CodeMind." />
+<meta property="og:title" content="In Transit" />
+<meta property="og:description" content="Eleven places that made a software engineer. A three-minute game by Tuhin Chakrabarty." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tuhin-snapd.github.io/" />
 <meta name="twitter:card" content="summary" />
@@ -69,7 +69,8 @@
   .hp{width:8px;height:8px;transform:rotate(45deg);border-radius:1.5px;background:var(--coral);
     box-shadow:0 0 8px rgba(248,113,113,.55);transition:opacity .2s,transform .2s}
   .hp.off{background:rgba(148,170,220,.18);box-shadow:none;transform:rotate(45deg) scale(.75)}
-  #score{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.04em;min-width:3ch;text-align:right}
+  #year{color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+  #stumbles{display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--coral);letter-spacing:.1em}
   .btn{
     pointer-events:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
     background:rgba(148,170,220,.06);color:var(--muted);display:grid;place-items:center;cursor:pointer;
@@ -83,7 +84,7 @@
   #overlay.on{pointer-events:auto}
   .veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(7,10,24,.55),rgba(7,10,24,.88))}
   .panel{
-    position:relative;width:100%;max-width:400px;background:linear-gradient(180deg,rgba(17,24,48,.97),rgba(10,15,32,.97));
+    position:relative;width:100%;max-width:400px;max-height:calc(100dvh - 36px);overflow:auto;background:linear-gradient(180deg,rgba(17,24,48,.97),rgba(10,15,32,.97));
     border:1px solid rgba(148,170,220,.2);border-radius:16px;padding:22px 20px 20px;
     box-shadow:0 24px 70px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
     animation:pop .32s cubic-bezier(.2,.9,.25,1) both;
@@ -124,6 +125,17 @@
     display:none;transition:opacity .4s ease}
   .desk-hint.hidden{opacity:0}
   @media (min-width:700px){.desk-hint{display:block}}
+  .tl{margin-top:14px;display:flex;flex-direction:column;gap:1px;font-family:var(--mono)}
+  .tl-row{display:flex;gap:10px;font-size:10.5px;letter-spacing:.05em;color:var(--muted);padding:2.5px 0;border-bottom:1px solid rgba(148,170,220,.06)}
+  .tl-n{color:var(--dim);width:16px;flex:0 0 16px}
+  .tl-name{flex:1;color:#c3cee6}
+  .tl-year{color:var(--dim);text-transform:uppercase;font-size:9.5px;white-space:nowrap}
+  .projs{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .proj{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:#c3cee6;font-size:12.5px;
+    border-bottom:1px solid rgba(148,170,220,.08);padding-bottom:6px}
+  .proj b{color:var(--blue-lt);font-weight:600;white-space:nowrap}
+  .proj span{color:var(--muted);font-size:11.5px}
+  .proj:hover b{text-decoration:underline}
   .hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;
     font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);pointer-events:none;
     animation:fade 2.6s ease-in-out infinite}
@@ -136,12 +148,11 @@
     <canvas id="game" aria-label="Packet Run playfield"></canvas>
     <header id="hud" class="hidden">
       <div class="hud-left">
-        <div class="kicker"><span id="lvl">L1</span><span class="dot"></span><b id="lvlname">ROUTE</b><span id="combo"></span></div>
+        <div class="kicker"><span id="lvl">01</span><span class="dot"></span><b id="lvlname">Boisar</b><span id="year">2001</span><span id="combo"></span></div>
         <div id="bar"><i></i></div>
       </div>
       <div class="hud-right">
-        <div id="hearts"></div>
-        <div id="score">0</div>
+        <div id="stumbles"></div>
         <button class="btn" id="mute" aria-label="Toggle sound" title="Sound (M)">
           <svg viewBox="0 0 24 24"><path id="mutePath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z"/></svg>
         </button>
