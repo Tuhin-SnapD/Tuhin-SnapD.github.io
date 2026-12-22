@@ -54,7 +54,8 @@ export function renderRows(entries) {
 }
 
 function namesSentence(entries) {
-  const names = entries.map((pr) => pr.name || pr.label);
+  // One project can land more than one pull request; name it once here.
+  const names = [...new Set(entries.map((pr) => pr.name || pr.label))];
   if (names.length === 0) return '';
   if (names.length === 1) return names[0];
   return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
