@@ -5,8 +5,8 @@
   --line-rgb: 148, 170, 220;
   --surf-rgb: 11, 17, 36;
   --shadow-rgb: 0, 0, 0;
-  --edge: #1b2440;
-  --bg-solid: #080c1c;
+  --edge: var(--edge);
+  --bg-solid: var(--bg-solid);
   --ink: #070a18;
   --ink2: #0a0f22;
   --panel: #0b1124;
@@ -1058,9 +1058,9 @@ a.sector:focus-visible::after {
 }
 .chan {
   border: 2px solid var(--line2);
-  background: rgba(11, 17, 36, 0.55);
+  background: rgba(var(--surf-rgb), 0.55);
   padding: 12px 14px 13px;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 4px 0 rgba(var(--shadow-rgb), 0.35);
   display: none;
 }
 .chan-h {
@@ -1093,7 +1093,7 @@ a.sector:focus-visible::after {
   grid-template-columns: 58px minmax(0, 1fr);
   gap: 10px;
   padding: 4px 0;
-  border-top: 1px dotted rgba(148, 170, 220, 0.12);
+  border-top: 1px dotted rgba(var(--line-rgb), 0.12);
 }
 .chan-kv dt {
   color: var(--dim);
