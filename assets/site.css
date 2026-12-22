@@ -2,12 +2,17 @@
    Palette and type pair with the portfolio at tuhinc.netlify.app. */
 
 :root {
+  --line-rgb: 148, 170, 220;
+  --surf-rgb: 11, 17, 36;
+  --shadow-rgb: 0, 0, 0;
+  --edge: var(--edge);
+  --bg-solid: var(--bg-solid);
   --ink: #070a18;
   --ink2: #0a0f22;
   --panel: #0b1124;
   --panel2: #0e1530;
-  --line: rgba(148, 170, 220, 0.16);
-  --line2: rgba(148, 170, 220, 0.3);
+  --line: rgba(var(--line-rgb), 0.16);
+  --line2: rgba(var(--line-rgb), 0.3);
   --text: #e9edf9;
   --body: #c3cee6;
   --muted: #93a4bf;
@@ -45,6 +50,30 @@
   --acc-soft: rgba(200, 210, 232, 0.12);
   --acc-edge: rgba(200, 210, 232, 0.4);
 }
+[data-theme='paper'] {
+  --ink: #eceff5;
+  --ink2: #e4e8f0;
+  --panel: #f7f9fc;
+  --panel2: #eaeef6;
+  --bg-solid: #e4e8f0;
+  --edge: #c3cbdc;
+  --line-rgb: 26, 40, 74;
+  --surf-rgb: 255, 255, 255;
+  --shadow-rgb: 26, 40, 74;
+  --line: rgba(26, 40, 74, 0.16);
+  --line2: rgba(26, 40, 74, 0.32);
+  --text: #0d1530;
+  --body: #26314e;
+  --muted: #414d6b;
+  --dim: #5a6580;
+  --acc: #1d4ed8;
+  --acc-lt: #143a9e;
+  --acc-soft: rgba(29, 78, 216, 0.1);
+  --acc-edge: rgba(29, 78, 216, 0.42);
+  --mint: #0d6f52;
+  --amber: #8a5800;
+  --coral: #a81f28;
+}
 
 * {
   box-sizing: border-box;
@@ -78,8 +107,8 @@ body::before {
   pointer-events: none;
   z-index: 0;
   opacity: 0.5;
-  background-image: linear-gradient(rgba(148, 170, 220, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 170, 220, 0.05) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(var(--line-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--line-rgb), 0.05) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(circle at 55% 40%, #000 26%, transparent 80%);
 }
@@ -117,7 +146,7 @@ img {
   top: 0;
   z-index: 99;
   background: var(--acc);
-  color: #04060e;
+  color: var(--bg-solid);
   padding: 8px 12px;
   font: 600 12px var(--mono);
 }
@@ -234,7 +263,7 @@ img {
 /* ---------- rail ---------- */
 .rail {
   border-right: 2px solid var(--line2);
-  background: rgba(8, 12, 28, 0.62);
+  background: rgba(var(--surf-rgb), 0.62);
   padding: 14px 14px 90px;
   overflow-y: auto;
   font-family: var(--mono);
@@ -288,7 +317,7 @@ kbd {
   justify-content: space-between;
   gap: 8px;
   padding: 3px 0;
-  border-bottom: 1px dotted rgba(148, 170, 220, 0.12);
+  border-bottom: 1px dotted rgba(var(--line-rgb), 0.12);
 }
 .kv dt {
   color: var(--dim);
@@ -356,7 +385,7 @@ kbd {
   gap: 6px;
   padding: 6px 7px;
   cursor: pointer;
-  background: rgba(148, 170, 220, 0.05);
+  background: rgba(var(--line-rgb), 0.05);
   border: 1px solid var(--line);
   color: var(--muted);
   font: 9.5px/1 var(--mono);
@@ -472,7 +501,7 @@ kbd {
   margin: 0;
   border: 2px solid var(--line2);
   background: var(--panel);
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+  box-shadow: 6px 6px 0 rgba(var(--shadow-rgb), 0.45);
   position: relative;
 }
 .idcard::before {
@@ -481,7 +510,7 @@ kbd {
   top: -2px;
   right: -2px;
   background: var(--acc);
-  color: #04060e;
+  color: var(--bg-solid);
   font: 700 9px/1 var(--mono);
   letter-spacing: 0.16em;
   padding: 4px 7px;
@@ -551,7 +580,7 @@ kbd {
   padding: 0;
   border: 2px solid var(--line2);
   max-width: 660px;
-  background: rgba(11, 17, 36, 0.55);
+  background: rgba(var(--surf-rgb), 0.55);
 }
 .stats li {
   flex: 1 1 130px;
@@ -604,16 +633,16 @@ kbd {
   color: var(--muted);
   border: 1px solid var(--line2);
   padding: 5px 7px;
-  background: rgba(148, 170, 220, 0.04);
+  background: rgba(var(--line-rgb), 0.04);
 }
 
 /* ---------- work ---------- */
 .job {
   border: 2px solid var(--line2);
-  background: rgba(11, 17, 36, 0.7);
+  background: rgba(var(--surf-rgb), 0.7);
   padding: 16px 18px 18px;
   margin-top: 16px;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 5px 5px 0 rgba(var(--shadow-rgb), 0.35);
   position: relative;
 }
 .job::before {
@@ -691,12 +720,12 @@ kbd {
   gap: 14px;
 }
 .card {
-  border: 2px solid #1b2440;
+  border: 2px solid var(--edge);
   background: linear-gradient(180deg, var(--panel2), var(--panel));
   padding: 13px 14px 14px;
   display: flex;
   flex-direction: column;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.42);
+  box-shadow: 5px 5px 0 rgba(var(--shadow-rgb), 0.42);
   transition:
     transform 0.14s ease,
     box-shadow 0.14s ease,
@@ -846,9 +875,9 @@ a.sector:focus-visible::after {
   border: 2px solid var(--line2);
   border-left-width: 3px;
   border-left-color: var(--mint);
-  background: rgba(11, 17, 36, 0.7);
+  background: rgba(var(--surf-rgb), 0.7);
   padding: 13px 15px;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 4px 0 rgba(var(--shadow-rgb), 0.35);
 }
 .pr-h {
   display: flex;
@@ -908,11 +937,11 @@ a.sector:focus-visible::after {
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  border: 2px solid #1b2440;
-  background: rgba(11, 17, 36, 0.72);
+  border: 2px solid var(--edge);
+  background: rgba(var(--surf-rgb), 0.72);
   padding: 12px 14px;
   color: var(--text);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: 4px 4px 0 rgba(var(--shadow-rgb), 0.4);
   transition:
     transform 0.13s ease,
     border-color 0.13s ease,
@@ -934,7 +963,7 @@ a.sector:focus-visible::after {
   border: 1px solid var(--line2);
   font: 600 13px/1 var(--mono);
   color: var(--acc-lt);
-  background: rgba(148, 170, 220, 0.05);
+  background: rgba(var(--line-rgb), 0.05);
 }
 .lk-body {
   display: flex;
@@ -971,8 +1000,8 @@ a.sector:focus-visible::after {
   justify-content: space-between;
   gap: 18px;
   border: 2px solid var(--line2);
-  background: rgba(11, 17, 36, 0.55);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  background: rgba(var(--surf-rgb), 0.55);
+  box-shadow: 4px 4px 0 rgba(var(--shadow-rgb), 0.35);
   padding: 12px 16px;
   margin: 0 0 18px;
 }
@@ -1029,9 +1058,9 @@ a.sector:focus-visible::after {
 }
 .chan {
   border: 2px solid var(--line2);
-  background: rgba(11, 17, 36, 0.55);
+  background: rgba(var(--surf-rgb), 0.55);
   padding: 12px 14px 13px;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 4px 0 rgba(var(--shadow-rgb), 0.35);
   display: none;
 }
 .chan-h {
@@ -1064,7 +1093,7 @@ a.sector:focus-visible::after {
   grid-template-columns: 58px minmax(0, 1fr);
   gap: 10px;
   padding: 4px 0;
-  border-top: 1px dotted rgba(148, 170, 220, 0.12);
+  border-top: 1px dotted rgba(var(--line-rgb), 0.12);
 }
 .chan-kv dt {
   color: var(--dim);
@@ -1113,7 +1142,7 @@ a.sector:focus-visible::after {
   bottom: var(--dock);
   height: var(--term-h, var(--term));
   z-index: 4;
-  background: #080c1c;
+  background: var(--bg-solid);
   border-top: 2px solid var(--line2);
   display: flex;
   flex-direction: column;
@@ -1144,15 +1173,15 @@ body.term-open .view-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, rgba(148, 170, 220, 0.11), rgba(148, 170, 220, 0.02));
-  border-bottom: 1px solid rgba(148, 170, 220, 0.1);
+  background: linear-gradient(180deg, rgba(var(--line-rgb), 0.11), rgba(var(--line-rgb), 0.02));
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
 }
 .term-grip::before {
   content: '';
   width: 76px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(148, 170, 220, 0.62);
+  background: rgba(var(--line-rgb), 0.62);
   transition:
     background 0.12s ease,
     width 0.12s ease;
@@ -1165,7 +1194,7 @@ body.term-open .view-wrap {
   transform: translateX(-50%);
   font: 9px/1 var(--mono);
   letter-spacing: 0.16em;
-  color: #04060e;
+  color: var(--bg-solid);
   background: var(--acc);
   padding: 5px 8px;
   white-space: nowrap;
@@ -1201,7 +1230,7 @@ body.resizing .term-grip::before {
 
 .term-log {
   flex: 1 1 auto;
-  background: #080c1c;
+  background: var(--bg-solid);
   overflow-y: auto;
   padding: 7px 14px 2px;
   font-size: 11.5px;
@@ -1241,7 +1270,7 @@ body.resizing .term-grip::before {
   align-items: center;
   gap: 8px;
   padding: 6px 14px 9px;
-  border-top: 1px solid rgba(148, 170, 220, 0.1);
+  border-top: 1px solid rgba(var(--line-rgb), 0.1);
   position: relative;
 }
 .ps1 {
@@ -1320,7 +1349,7 @@ body.resizing .term-grip::before {
 .dock-btns .dock-btn.on {
   background: var(--acc);
   border-color: var(--acc);
-  color: #04060e;
+  color: var(--bg-solid);
 }
 
 /* ---------- responsive ---------- */

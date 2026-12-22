@@ -282,7 +282,7 @@
     }
   };
 
-  var THEMES = ['blue', 'amber', 'mint', 'mono'];
+  var THEMES = ['blue', 'amber', 'mint', 'mono', 'paper'];
 
   function setTheme(name) {
     if (THEMES.indexOf(name) < 0) return false;
@@ -314,7 +314,7 @@
     ['open <slug>', 'open one project, e.g. open codemind'],
     ['resume', 'download the one-page PDF'],
     ['game', 'play In Transit'],
-    ['theme <name>', 'blue, amber, mint or mono'],
+    ['theme <name>', 'blue, amber, mint, mono or paper'],
     ['clear', 'clear this log'],
     ['whoami', 'you are a guest'],
     ['date', 'local time in Bengaluru'],
@@ -401,7 +401,7 @@
           break;
         }
         if (!setTheme(arg)) {
-          say('no theme called "' + esc(arg) + '". try: blue, amber, mint, mono', 'err');
+          say('no theme called "' + esc(arg) + '". try: blue, amber, mint, mono, paper', 'err');
           break;
         }
         say('theme set to ' + arg, 'ok', 0);
@@ -550,26 +550,53 @@
     if (!el) return;
     var BIRTH = Date.parse('2001-09-04T05:00:00+05:30');
     var YEAR = 365.2425 * 86400000;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var timer = null;
+    var raf = null;
+    var last = 0;
     function draw() {
       el.textContent = ((Date.now() - BIRTH) / YEAR).toFixed(10);
     }
-    draw();
-    if (reduce) {
-      setInterval(function () {
-        if (!document.hidden) draw();
-      }, 1000);
-      return;
+    function onScreen() {
+      var view = document.getElementById('view-about');
+      return !document.hidden && !!view && !view.hidden;
     }
-    var last = 0;
-    function loop(t) {
-      if (t - last >= 40) {
-        last = t;
-        draw();
+    function stop() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = null;
       }
-      requestAnimationFrame(loop);
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
     }
-    requestAnimationFrame(loop);
+    function start() {
+      stop();
+      if (mq && mq.matches) {
+        timer = setInterval(function () {
+          if (onScreen()) draw();
+        }, 1000);
+        return;
+      }
+      function loop(t) {
+        if (t - last >= 40) {
+          last = t;
+          if (onScreen()) draw();
+        }
+        raf = requestAnimationFrame(loop);
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    draw();
+    start();
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', start);
+      else if (mq.addListener) mq.addListener(start);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) draw();
+    });
   })();
 
   /* ---------------- channel status panel ---------------- */
