@@ -8,6 +8,7 @@
 // rewritten to real paths. The runtime script then upgrades those pages back
 // into the single-page console.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 
 const root = new URL('..', import.meta.url).pathname;
 const dist = root + 'dist';
@@ -21,7 +22,7 @@ export const VIEWS = [
     label: 'About',
     title: 'Tuhin Chakrabarty — Software Engineer 2 at PayU, Bengaluru',
     description:
-      'Tuhin Chakrabarty is a software engineer in Bengaluru building payment and consent infrastructure in Python on Kubernetes and AWS. Projects, open source and work history.',
+      'Software engineer in Bengaluru building payment and consent infrastructure in Python on Kubernetes and AWS. Projects, open source and work history.',
   },
   {
     key: 'work',
@@ -100,6 +101,7 @@ function showOnly(html, key) {
   return out;
 }
 
+export async function buildPages() {
 const src = await readFile(root + 'index.html', 'utf8');
 
 for (const view of VIEWS) {
@@ -125,4 +127,12 @@ await writeFile(
   `User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /game/\n\nSitemap: ${SITE}/sitemap.xml\n`
 );
 
-console.log('pages: ' + VIEWS.map((v) => (v.slug ? '/' + v.slug + '/' : '/')).join(' ') + ', sitemap.xml, robots.txt');
+// 404 for GitHub Pages: any unknown path gets this instead of their bare page
+await writeFile(dist + '/404.html', await readFile(root + 'scripts/404.html', 'utf8'));
+
+console.log('pages: ' + VIEWS.map((v) => (v.slug ? '/' + v.slug + '/' : '/')).join(' ') + ', 404.html, sitemap.xml, robots.txt');
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await buildPages();
+}

@@ -98,7 +98,8 @@
 
         <div class="about-grid">
           <figure class="idcard">
-            <img src="/assets/tuhin.webp" width="320" height="320" decoding="async"
+            <img src="/assets/tuhin.webp" srcset="/assets/tuhin-160.webp 160w, /assets/tuhin.webp 320w"
+                 sizes="(max-width: 860px) 168px, 246px" width="320" height="320" decoding="async"
                  alt="Pixel-art portrait of Tuhin Chakrabarty" />
             <figcaption>
               <dl class="kv kv-sm">
@@ -194,7 +195,7 @@
         <div class="grid">
 
           <article class="card" id="p-codemind">
-            <div class="card-top"><span class="sector">SECTOR_01</span><span class="badge live">LIVE DEMO</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-codemind">SECTOR_01</a><span class="badge live">LIVE DEMO</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/codemind" target="_blank" rel="noopener">CodeMind</a></h3>
             <p class="kind">Codebase intelligence</p>
             <p>Indexes a Git repository into files, symbols, routes, tests and CI history, then answers questions with citations pinned to a commit, path and line range.</p>
@@ -204,7 +205,7 @@
           </article>
 
           <article class="card" id="p-traceveil">
-            <div class="card-top"><span class="sector">SECTOR_02</span><span class="badge live">LIVE DEMO</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-traceveil">SECTOR_02</a><span class="badge live">LIVE DEMO</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/Traceveil" target="_blank" rel="noopener">Traceveil</a></h3>
             <p class="kind">Data-deletion auditing</p>
             <p>Links each deletion request to trusted current and historical identifiers, evaluates the evidence as of a point-in-time cutoff, scores residual risk and writes a reviewable report.</p>
@@ -214,7 +215,7 @@
           </article>
 
           <article class="card" id="p-shardx">
-            <div class="card-top"><span class="sector">SECTOR_03</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-shardx">SECTOR_03</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/shardx" target="_blank" rel="noopener">ShardX</a></h3>
             <p class="kind">Distributed search</p>
             <p>Sharded BM25 search in Go over Pebble, with synchronous primary/replica writes and etcd-coordinated leadership behind a persisted write fence.</p>
@@ -224,7 +225,7 @@
           </article>
 
           <article class="card" id="p-reconai">
-            <div class="card-top"><span class="sector">SECTOR_04</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-reconai">SECTOR_04</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/reconai" target="_blank" rel="noopener">ReconAI</a></h3>
             <p class="kind">Payments ledger</p>
             <p>Immutable double-entry journals, HMAC-verified webhook intake, an idempotent payment lifecycle and a transactional outbox with dead-letter redrive.</p>
@@ -234,7 +235,7 @@
           </article>
 
           <article class="card" id="p-paisa">
-            <div class="card-top"><span class="sector">SECTOR_05</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-paisa">SECTOR_05</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/paisa-rs" target="_blank" rel="noopener">paisa-rs</a></h3>
             <p class="kind">Ledger and reconciliation in Rust</p>
             <p>Ingests payment events, posts balanced journals in integer minor units, matches gateway transactions against bank settlements, and replays history to prove the state is deterministic.</p>
@@ -244,7 +245,7 @@
           </article>
 
           <article class="card" id="p-meetingmind">
-            <div class="card-top"><span class="sector">SECTOR_06</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-meetingmind">SECTOR_06</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/MeetingMind" target="_blank" rel="noopener">MeetingMind</a></h3>
             <p class="kind">Meeting intelligence</p>
             <p>Local-first meeting assistant: real-time transcription with faster-whisper, structured minutes and action items, and email and Teams triage. Bring your own keys.</p>
@@ -254,7 +255,7 @@
           </article>
 
           <article class="card" id="p-k8s">
-            <div class="card-top"><span class="sector">SECTOR_07</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-k8s">SECTOR_07</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/Self-Healing-Kubernetes-Monitor" target="_blank" rel="noopener">Self-Healing Kubernetes Monitor</a></h3>
             <p class="kind">Cluster recovery</p>
             <p>Turns a Prometheus alert into a configured recovery action — restart pods, scale a deployment, roll back a rollout — and records the outcome in SQLite.</p>
@@ -264,7 +265,7 @@
           </article>
 
           <article class="card" id="p-goproxy">
-            <div class="card-top"><span class="sector">SECTOR_08</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-goproxy">SECTOR_08</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/GoProxy" target="_blank" rel="noopener">GoProxy</a></h3>
             <p class="kind">Reverse proxy</p>
             <p>Response caching, per-IP rate limiting, Prometheus and JSON metrics, and a small UI, in one Go process.</p>
@@ -274,7 +275,7 @@
           </article>
 
           <article class="card" id="p-multicloud">
-            <div class="card-top"><span class="sector">SECTOR_09</span><span class="badge build">BUILT</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-multicloud">SECTOR_09</a><span class="badge build">BUILT</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner" target="_blank" rel="noopener">One-Click Multi-Cloud Provisioner</a></h3>
             <p class="kind">Infrastructure</p>
             <p>Terraform and Ansible that deploy the same Flask service to AWS or Google Cloud behind Nginx and Gunicorn, with Prometheus monitoring and a health check before it reports success.</p>
@@ -284,7 +285,7 @@
           </article>
 
           <article class="card" id="p-newsmelt">
-            <div class="card-top"><span class="sector">SECTOR_10</span><span class="badge live">LIVE DEMO</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-newsmelt">SECTOR_10</a><span class="badge live">LIVE DEMO</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/NewsMelt-Advance-News-Finder" target="_blank" rel="noopener">NewsMelt</a></h3>
             <p class="kind">News intelligence</p>
             <p>Fetches and extracts articles, summarises each with Pegasus-XSum, ranks central themes on a LexRank-style similarity graph, and reads as an editorial dashboard.</p>
@@ -294,7 +295,7 @@
           </article>
 
           <article class="card" id="p-pricepilot">
-            <div class="card-top"><span class="sector">SECTOR_11</span><span class="badge demo">DEMO</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-pricepilot">SECTOR_11</a><span class="badge demo">DEMO</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/PricePilot-Intelligent-Pricing-Dashboard" target="_blank" rel="noopener">PricePilot</a></h3>
             <p class="kind">Pricing and forecasting</p>
             <p>Demand and price-elasticity models implemented in-repo, served by a Django REST API, with a React dashboard for scenario analysis.</p>
@@ -304,7 +305,7 @@
           </article>
 
           <article class="card" id="p-modelmesh">
-            <div class="card-top"><span class="sector">SECTOR_12</span><span class="badge early">EARLY</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-modelmesh">SECTOR_12</a><span class="badge early">EARLY</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/ModelMesh" target="_blank" rel="noopener">ModelMesh</a></h3>
             <p class="kind">Inference control plane</p>
             <p>An AI inference control plane built from the platform layer up: compose stack, migrations, observability wiring and CI are in place.</p>
@@ -314,7 +315,7 @@
           </article>
 
           <article class="card card-wide" id="p-design">
-            <div class="card-top"><span class="sector">SECTOR_13</span><span class="badge design">DESIGN ONLY</span></div>
+            <div class="card-top"><a class="sector" href="/projects/#p-design">SECTOR_13</a><span class="badge design">DESIGN ONLY</span></div>
             <h3><a href="https://github.com/Tuhin-SnapD/conductor" target="_blank" rel="noopener">Conductor</a> &amp; <a href="https://github.com/Tuhin-SnapD/groundline" target="_blank" rel="noopener">Groundline</a></h3>
             <p class="kind">Design records</p>
             <p>Architecture documents and decision records for two systems I have not built yet: a durable multi-agent orchestrator with human checkpoints, and a permission-aware retrieval platform with checkable citations.</p>
@@ -424,7 +425,8 @@
            aria-orientation="horizontal" aria-label="Resize terminal"
            aria-valuemin="96" aria-valuemax="400" aria-valuenow="96"
            title="Drag to resize · double-click to reset"></div>
-      <div class="term-log" id="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+      <div class="term-log" id="log" role="log" aria-live="off" tabindex="0" aria-label="Terminal output. Focus to read the scrollback."></div>
+      <div id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
       <form class="term-in" id="term-form" autocomplete="off">
         <label for="cmd" class="ps1">guest@tuhin:~$</label>
         <input id="cmd" name="cmd" type="text" placeholder="type a command — 'help' to start" aria-label="Terminal command" spellcheck="false" autocapitalize="off" />

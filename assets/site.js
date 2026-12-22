@@ -11,6 +11,8 @@
   var form = document.getElementById('term-form');
   var input = document.getElementById('cmd');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var announce = document.getElementById('announce');
+  var spoken = [];
 
   var NAMES = { about: 'ABOUT', work: 'WORK', projects: 'PROJECTS', oss: 'OPEN SOURCE', contact: 'CONTACT' };
   var PATHS = { about: '/', work: '/work/', projects: '/projects/', oss: '/open-source/', contact: '/contact/' };
@@ -108,6 +110,22 @@
   window.addEventListener('hashchange', function () { go(viewFromLocation(), { push: false }); });
   window.addEventListener('popstate', function () { go(viewFromLocation(), { push: false }); });
 
+  /* /projects/#p-codemind lands on the card, not just the view */
+  function jumpToCard() {
+    var id = location.hash;
+    if (!/^#p-[a-z0-9-]+$/.test(id)) return;
+    go('projects', { push: false });
+    setTimeout(function () {
+      var el = document.getElementById(id.slice(1));
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+    }, 80);
+  }
+  window.addEventListener('hashchange', jumpToCard);
+
   /* ---------------- terminal ---------------- */
   var queue = [];
   var busy = false;
@@ -133,10 +151,26 @@
     var item = queue.shift();
     addLine(item.text, item.cls);
     var wait = reduce.matches ? 0 : (item.delay == null ? 55 : item.delay);
-    setTimeout(function () { busy = false; drain(); }, wait);
+    setTimeout(function () {
+      busy = false;
+      if (queue.length) drain(); else flushSpoken();
+    }, wait);
   }
 
-  function say(text, cls, delay) { queue.push({ text: text, cls: cls, delay: delay }); drain(); }
+  function say(text, cls, delay) {
+    queue.push({ text: text, cls: cls, delay: delay });
+    spoken.push(String(text).replace(/<[^>]*>/g, ''));
+    drain();
+  }
+
+  /* screen readers get one summary per command instead of a line per append */
+  function flushSpoken() {
+    if (!spoken.length || !announce) return;
+    var msg = spoken.join(' ').replace(/\s+/g, ' ').trim();
+    spoken = [];
+    announce.textContent = '';
+    setTimeout(function () { announce.textContent = msg; }, 30);
+  }
 
   function link(href, label) {
     return '<a href="' + href + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
@@ -306,12 +340,19 @@
     e.preventDefault();
     var v = input.value;
     input.value = '';
-    if (v.trim()) { hist.push(v); histAt = hist.length; }
+    if (v.trim()) {
+      hist.push(v);
+      if (hist.length > 50) hist = hist.slice(-50);
+      histAt = hist.length;
+      try { localStorage.setItem('tuhin-os-hist', JSON.stringify(hist)); } catch (e) {}
+    }
     run(v);
   });
 
   var hist = [];
-  var histAt = 0;
+  try { hist = JSON.parse(localStorage.getItem('tuhin-os-hist') || '[]').slice(-50); } catch (e) { hist = []; }
+  if (!Array.isArray(hist)) hist = [];
+  var histAt = hist.length;
   input.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowUp') {
       if (histAt > 0) { histAt--; input.value = hist[histAt] || ''; }
@@ -439,6 +480,13 @@
   setTheme(THEMES.indexOf(saved) >= 0 ? saved : 'blue');
 
   go(viewFromLocation(), { push: false });
+  jumpToCard();
+
+  /* a 160px portrait is enough on a metered connection */
+  if (window.matchMedia('(prefers-reduced-data: reduce)').matches) {
+    var card = document.querySelector('.idcard img');
+    if (card) { card.removeAttribute('srcset'); card.src = '/assets/tuhin-160.webp'; }
+  }
 
   var boot = [
     ['TUHIN_OS v1.0 — cold boot', 'dim', 0],

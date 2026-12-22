@@ -65,3 +65,40 @@ exactly what the deploy workflow publishes.
 `.github/workflows/deploy.yml` runs on every push to `main`: install, `npm run
 build` (game plus assembly), then publish `dist` to Pages. The workflow itself
 needs no knowledge of the layout; `scripts/assemble.mjs` owns it.
+
+## Rolling back a bad deploy
+
+Pages publishes the artifact from the most recent successful run, so there are
+two ways back and they differ in what they undo.
+
+**Undo the publish, keep the history.** Re-run an older successful deploy and
+Pages serves that artifact again: Actions -> *Deploy to GitHub Pages* -> the run
+you want -> *Re-run all jobs*. `main` is untouched, so the next push redeploys
+whatever is on `main` at that point. Good for a bad build, wrong for bad content.
+
+**Undo the content.** Revert the commit and let the pipeline run:
+
+```
+git revert <sha>          # a new commit that undoes it, history intact
+git push origin main
+```
+
+`git revert` is the default here because `main` is public and force-pushing it
+rewrites what other people may have cloned.
+
+**If the deploy workflow itself is broken**, nothing publishes, and the previous
+artifact stays live. Fix the workflow in a pull request and merge; Pages only
+swaps the artifact after a successful run.
+
+**If a route disappears**, the old artifact is still on the Pages CDN for a
+short while, but do not rely on it: check the run, then the artifact.
+
+Verify after any rollback:
+
+```
+curl -sI https://tuhin-snapd.github.io/ | head -1
+curl -s https://tuhin-snapd.github.io/ | grep -o '<title>[^<]*</title>'
+```
+
+The second line is the fastest way to tell which version is live: the title of
+each view names the view.
