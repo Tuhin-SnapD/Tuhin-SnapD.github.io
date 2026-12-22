@@ -9,6 +9,8 @@ import { readFile } from 'node:fs/promises';
 
 const root = new URL('..', import.meta.url).pathname;
 
+const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 const escape = (s) =>
@@ -24,12 +26,13 @@ export async function loadUpstream() {
     .slice()
     .sort((a, b) => Date.parse(b.merged_at) - Date.parse(a.merged_at))
     .map((pr) => {
-      const d = new Date(pr.merged_at);
+      // The day the merge landed in Bengaluru, which is the timezone the rest
+      // of the site is written in. Shifting the instant and reading it back in
+      // UTC keeps the build machine's own timezone out of the result.
+      const d = new Date(Date.parse(pr.merged_at) + IST_OFFSET_MS);
       return {
         ...pr,
         url: `https://github.com/${pr.repo}/pull/${pr.number}`,
-        // The day the merge landed, in UTC. Change the two getUTC* calls to
-        // getDate/getMonth to publish it in the reader's own timezone instead.
         day: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
       };
     });
