@@ -1,5 +1,14 @@
 [
   {
+    "repo": "PrefectHQ/prefect",
+    "label": "prefect",
+    "name": "Prefect",
+    "number": 24549,
+    "title": "docs: point the eight broken in-page links at headings that exist",
+    "merged_at": "2026-12-22T14:32:15Z",
+    "note": "`npx mint broken-links --check-anchors` reported eight links whose anchor does not exist on the target page, each pointing at a heading that had since been renamed. All eight now point at headings that exist, across six files."
+  },
+  {
     "repo": "goreleaser/goreleaser",
     "label": "goreleaser",
     "name": "GoReleaser",
