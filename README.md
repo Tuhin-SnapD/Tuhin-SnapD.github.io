@@ -52,26 +52,17 @@ public/art/         the eleven backdrops, 640x960 WebP
 
 ```bash
 npm install
-npm run build     # builds the game into dist/game
-npm run dev       # the game at http://localhost:3000/game/
+npm run dev       # the game alone, at http://localhost:3000/game/
+npm run build     # builds the game, then assembles the whole published tree
+python3 -m http.server -d dist 8099   # /, /game/ and /preview/ as Pages serves them
 ```
 
-To see the whole site the way Pages serves it, assemble the same tree the
-workflow builds and serve it:
-
-```bash
-npm run build
-mkdir -p dist
-cp index.html dist/index.html
-cp -r assets dist/assets
-cp -r public/art dist/art
-cp -r public/preview dist/preview
-cp public/favicon.svg dist/favicon.svg
-python3 -m http.server -d dist 8099
-```
+`npm run build` runs Vite over `game/`, then `scripts/assemble.mjs` copies the
+console, `public/art`, `public/preview` and the favicon into `dist`, which is
+exactly what the deploy workflow publishes.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on every push to `main`: install, build the
-game into `dist/game`, copy the console and the static directories into `dist`,
-and publish `dist` to Pages.
+`.github/workflows/deploy.yml` runs on every push to `main`: install, `npm run
+build` (game plus assembly), then publish `dist` to Pages. The workflow itself
+needs no knowledge of the layout; `scripts/assemble.mjs` owns it.
