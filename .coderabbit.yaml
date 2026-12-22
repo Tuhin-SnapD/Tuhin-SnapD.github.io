@@ -1,0 +1,24 @@
+# CodeRabbit configuration for the console site.
+#
+# The defaults skip bot-authored pull requests, which is why the dependabot
+# bumps went unreviewed. This turns review on for them too, so a dependency jump
+# gets the same read as a hand-written change.
+language: en-GB
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_filters:
+    - '!dist/**'
+    - '!assets/*.png'
+    - '!assets/*.webp'
+    - '!package-lock.json'
+chat:
+  auto_reply: true
