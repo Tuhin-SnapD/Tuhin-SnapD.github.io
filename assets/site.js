@@ -572,6 +572,37 @@
     requestAnimationFrame(loop);
   })();
 
+  /* ---------------- channel status panel ---------------- */
+  (function () {
+    var panel = document.querySelector('.chan');
+    if (!panel) return;
+    var cEl = document.getElementById('chan-c');
+    var oEl = document.getElementById('chan-o');
+    var wEl = document.getElementById('chan-w');
+    function show(a) {
+      cEl.textContent = a.getAttribute('data-c');
+      oEl.textContent = a.getAttribute('data-o');
+      wEl.textContent = a.getAttribute('data-w');
+      panel.classList.add('live');
+    }
+    function rest() {
+      cEl.textContent = '\u2014';
+      oEl.textContent = '\u2014';
+      wEl.textContent = '\u2014';
+      panel.classList.remove('live');
+    }
+    document.querySelectorAll('.links a[data-c]').forEach(function (a) {
+      a.addEventListener('pointerenter', function () {
+        show(a);
+      });
+      a.addEventListener('focus', function () {
+        show(a);
+      });
+      a.addEventListener('pointerleave', rest);
+      a.addEventListener('blur', rest);
+    });
+  })();
+
   /* ---------------- terminal resize (desktop only) ---------------- */
   var term = document.getElementById('term');
   var grip = document.getElementById('term-grip');
