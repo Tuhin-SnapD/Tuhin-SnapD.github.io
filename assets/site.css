@@ -964,6 +964,62 @@ a.sector:focus-visible::after {
   color: var(--acc-lt);
 }
 
+/* ---------- total uptime ---------- */
+.uptime {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 2px solid var(--line2);
+  background: rgba(11, 17, 36, 0.55);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  padding: 12px 16px;
+  margin: 0 0 18px;
+}
+.up-l {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.up-k {
+  font: 9px/1 var(--mono);
+  letter-spacing: 0.22em;
+  color: var(--acc-lt);
+}
+.up-s {
+  font: 11px/1.45 var(--mono);
+  color: var(--dim);
+}
+.up-r {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.up-r b {
+  font: 600 26px/1 var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.up-u {
+  font: 9px/1 var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--dim);
+}
+@media (max-width: 700px) {
+  .uptime {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px 12px;
+  }
+  .up-r b {
+    font-size: 21px;
+  }
+}
+
 /* ---------- terminal ---------- */
 .term {
   position: fixed;
