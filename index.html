@@ -249,7 +249,7 @@
                   </div>
                   <div>
                     <dt>&gt; OPEN SOURCE</dt>
-                    <dd>Merged upstream in miniflux, Prefect and APScheduler. <a href="/open-source/" data-go="oss">Read the diffs</a>.</dd>
+                    <dd>Merged upstream in other people's repositories. <a href="/open-source/" data-go="oss">Read the diffs</a>.</dd>
                   </div>
                 </dl>
 
@@ -623,35 +623,7 @@
             <h2 class="h" id="h-oss"><span class="p" aria-hidden="true">&gt;_</span>open source</h2>
             <p class="sub">Merged upstream, in other people's repositories.</p>
 
-            <ul class="prs">
-              <li>
-                <div class="pr-h">
-                  <a href="https://github.com/miniflux/v2/pull/4799" target="_blank" rel="noopener">miniflux/v2 #4799</a
-                  ><span>MERGED 22 DEC 2026</span>
-                </div>
-                <p class="pr-t">fix(oauth2): return to the requested page after an OAuth2 login</p>
-                <p>The OAuth2 login redirect dropped the page the user asked for. It now returns there.</p>
-              </li>
-              <li>
-                <div class="pr-h">
-                  <a href="https://github.com/PrefectHQ/prefect/pull/24508" target="_blank" rel="noopener">prefect #24508</a
-                  ><span>MERGED 21 DEC 2026</span>
-                </div>
-                <p class="pr-t">Fix two broken in-page anchors in the v3 docs</p>
-                <p>Two documentation anchors pointed at headings that had been renamed; both now resolve.</p>
-              </li>
-              <li>
-                <div class="pr-h">
-                  <a href="https://github.com/agronholm/apscheduler/pull/1262" target="_blank" rel="noopener">apscheduler #1262</a
-                  ><span>MERGED 20 DEC 2026</span>
-                </div>
-                <p class="pr-t">Reject a negative interval in IntervalTrigger</p>
-                <p>
-                  A negative interval blocked unrelated jobs in the scheduler. The trigger now validates its interval and fails loudly;
-                  merged into 3.x after 412 passing tests.
-                </p>
-              </li>
-            </ul>
+            <ul class="prs" data-upstream></ul>
 
             <div class="panel">
               <h3 class="panel-h">ALSO RUNNING</h3>

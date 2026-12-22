@@ -1,0 +1,38 @@
+[
+  {
+    "repo": "encode/django-rest-framework",
+    "label": "django-rest-framework",
+    "name": "Django REST Framework",
+    "number": 10168,
+    "title": "Document the `DEFAULT_FILTER_BACKENDS` default and drop the unsupported `None`",
+    "merged_at": "2026-12-22T10:47:52Z",
+    "note": "The settings page said `DEFAULT_FILTER_BACKENDS = None` disables filtering. It raises a TypeError instead. The section now documents the empty-list default and drops the `None` claim. Docs only, one file."
+  },
+  {
+    "repo": "miniflux/v2",
+    "label": "miniflux/v2",
+    "name": "miniflux",
+    "number": 4799,
+    "title": "fix(oauth2): return to the requested page after an OAuth2 login",
+    "merged_at": "2026-12-22T04:08:30Z",
+    "note": "The OAuth2 login redirect dropped the page the user asked for. It now returns there."
+  },
+  {
+    "repo": "PrefectHQ/prefect",
+    "label": "prefect",
+    "name": "Prefect",
+    "number": 24508,
+    "title": "Fix two broken in-page anchors in the v3 docs",
+    "merged_at": "2026-12-21T17:05:13Z",
+    "note": "Two documentation anchors pointed at headings that had been renamed; both now resolve."
+  },
+  {
+    "repo": "agronholm/apscheduler",
+    "label": "apscheduler",
+    "name": "APScheduler",
+    "number": 1262,
+    "title": "Reject a negative interval in IntervalTrigger",
+    "merged_at": "2026-12-20T23:32:50Z",
+    "note": "A negative interval blocked unrelated jobs in the scheduler. The trigger now validates its interval and fails loudly; merged into 3.x after 412 passing tests."
+  }
+]

@@ -58,6 +58,10 @@ export const VIEWS = [
   }
 ];
 
+import { loadUpstream, applyUpstream } from './upstream.mjs';
+
+const UPSTREAM = await loadUpstream();
+
 const CRAWL = `<p class="crawl">Tuhin Chakrabarty is a software engineer in Bengaluru, India. He builds payment and consent infrastructure in Python, Go and C++ on Kubernetes and AWS, with OpenTelemetry, Prometheus and Grafana for observability, and writes developer tools in the open.</p>`;
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -112,7 +116,7 @@ function showOnly(html, key) {
 }
 
 export async function buildPages() {
-  const src = await readFile(root + 'index.html', 'utf8');
+  const src = applyUpstream(await readFile(root + 'index.html', 'utf8'), UPSTREAM);
 
   for (const view of VIEWS) {
     let html = rewriteHead(src, view);
