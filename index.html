@@ -1,175 +1,424 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="blue">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>In Transit — Tuhin Chakrabarty</title>
-<meta name="description" content="In Transit: eleven places that made a software engineer. A short game about growing up in Boisar, school in Thane and Bharuch, Vadodara, FIITJEE, VIT Vellore, GIFT City, PayU, and now." />
+<title>Tuhin Chakrabarty — payment backends and the platform under them</title>
+<meta name="description" content="Tuhin Chakrabarty, Software Engineer 2 at PayU in Bengaluru. Payment and consent infrastructure in Python, Kubernetes and AWS, and the projects built around it." />
 <meta name="theme-color" content="#070a18" />
 <meta name="color-scheme" content="dark" />
-<meta property="og:title" content="In Transit" />
-<meta property="og:description" content="Eleven places that made a software engineer. A three-minute game by Tuhin Chakrabarty." />
+<link rel="canonical" href="https://tuhin-snapd.github.io/" />
+<meta property="og:title" content="Tuhin Chakrabarty — systems console" />
+<meta property="og:description" content="Payment backends where being correct beats being clever. Projects, work and open source, with what runs and what does not." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tuhin-snapd.github.io/" />
 <meta name="twitter:card" content="summary" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<style>
-  :root{
-    --ink:#070a18; --ink2:#0a0f22; --panel:#0b1124; --line:rgba(148,170,220,.16);
-    --blue:#3b82f6; --blue-lt:#7fb0ff; --amber:#f5b544; --mint:#34d399;
-    --coral:#f87171; --text:#e9edf9; --muted:#93a4bf; --dim:#5f6d8c;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:var(--ink);color:var(--text);font-family:var(--sans);overscroll-behavior:none}
-  body{
-    display:flex;align-items:center;justify-content:center;
-    background:
-      radial-gradient(1200px 700px at 50% -10%, rgba(59,130,246,.10), transparent 60%),
-      radial-gradient(900px 600px at 50% 110%, rgba(245,181,68,.05), transparent 60%),
-      var(--ink);
-  }
-  body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
-    background-image:linear-gradient(rgba(148,170,220,.055) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(148,170,220,.055) 1px,transparent 1px);
-    background-size:44px 44px;
-    mask-image:radial-gradient(circle at 50% 45%, #000 30%, transparent 78%);
-  }
-  #stage{
-    position:relative;width:min(100vw,560px);height:100dvh;max-height:100dvh;overflow:hidden;
-    background:linear-gradient(180deg,#080c1c 0%,#070a18 55%,#06080f 100%);
-    isolation:isolate;
-  }
-  @media (min-width:640px) and (min-height:720px){
-    #stage{height:min(880px,100dvh);border:1px solid var(--line);border-radius:22px;
-      box-shadow:0 40px 120px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset}
-  }
-  #game{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
-
-  /* ---------- HUD ---------- */
-  #hint{
-    position:absolute;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));text-align:center;
-    font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
-    color:rgba(200,214,238,.72);pointer-events:none;opacity:0;transition:opacity .5s ease;
-  }
-  #hud{
-    position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;
-    display:flex;align-items:flex-start;gap:10px;pointer-events:none;
-    font-family:var(--mono);transition:opacity .25s ease;
-  }
-  #hud.hidden{opacity:0}
-  .hud-left{flex:1;min-width:0}
-  .kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
-    display:flex;align-items:center;gap:8px;white-space:nowrap}
-  .kicker b{color:var(--text);font-weight:600;letter-spacing:.14em}
-  #combo{color:var(--amber);margin-left:8px;letter-spacing:.06em;font-size:10px}
-  .dot{width:3px;height:3px;border-radius:50%;background:var(--dim);display:inline-block}
-  #bar{margin-top:7px;height:3px;border-radius:2px;background:rgba(148,170,220,.14);overflow:hidden}
-  #bar i{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--blue-lt));
-    box-shadow:0 0 10px rgba(59,130,246,.7);transition:width .18s linear}
-  .hud-right{display:flex;align-items:center;gap:10px}
-  #hearts{display:flex;gap:5px}
-  .hp{width:8px;height:8px;transform:rotate(45deg);border-radius:1.5px;background:var(--coral);
-    box-shadow:0 0 8px rgba(248,113,113,.55);transition:opacity .2s,transform .2s}
-  .hp.off{background:rgba(148,170,220,.18);box-shadow:none;transform:rotate(45deg) scale(.75)}
-  #year{color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
-  #stumbles{display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--coral);letter-spacing:.1em}
-  .btn{
-    pointer-events:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
-    background:rgba(148,170,220,.06);color:var(--muted);display:grid;place-items:center;cursor:pointer;
-    padding:0;font:inherit;transition:background .15s,color .15s,border-color .15s}
-  .btn:hover{background:rgba(148,170,220,.13);color:var(--text);border-color:rgba(148,170,220,.3)}
-  .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-  .btn svg{width:13px;height:13px;fill:currentColor}
-
-  /* ---------- overlay ---------- */
-  #overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none}
-  #overlay.on{pointer-events:auto}
-  .veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(7,10,24,.55),rgba(7,10,24,.88))}
-  .panel{
-    position:relative;width:100%;max-width:400px;max-height:calc(100dvh - 36px);overflow:auto;background:linear-gradient(180deg,rgba(17,24,48,.97),rgba(10,15,32,.97));
-    border:1px solid rgba(148,170,220,.2);border-radius:16px;padding:22px 20px 20px;
-    box-shadow:0 24px 70px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
-    animation:pop .32s cubic-bezier(.2,.9,.25,1) both;
-  }
-  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.panel{animation:none}}
-  .panel .tag{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);display:flex;gap:8px;align-items:center}
-  .panel .tag i{width:5px;height:5px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse 1.8s infinite}
-  @keyframes pulse{50%{opacity:.35}}
-  .panel h1{margin:10px 0 0;font-size:34px;line-height:.98;letter-spacing:-.03em;font-weight:700}
-  .panel h2{margin:10px 0 0;font-size:23px;line-height:1.1;letter-spacing:-.015em;font-weight:650}
-  .panel p{margin:11px 0 0;font-size:14px;line-height:1.5;color:#c3cee6}
-  .panel p.small{font-size:12.5px;color:var(--muted);line-height:1.45}
-  .panel .rule{height:1px;background:var(--line);margin:16px 0 0}
-  .panel .how{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-  .how div{display:flex;gap:9px;align-items:baseline;font-size:13px;color:#c3cee6;line-height:1.4}
-  .how b{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);min-width:44px;text-transform:uppercase}
-  .stats{display:flex;gap:18px;margin-top:14px;font-family:var(--mono)}
-  .stats div{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-  .stats b{display:block;margin-top:4px;font-size:17px;letter-spacing:0;color:var(--text);font-variant-numeric:tabular-nums}
-  .row{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
-  .cta{
-    flex:1;min-width:130px;appearance:none;border:1px solid rgba(59,130,246,.5);border-radius:11px;
-    background:linear-gradient(180deg,rgba(59,130,246,.24),rgba(59,130,246,.12));color:#eaf2ff;
-    font:600 13.5px/1 var(--sans);letter-spacing:.01em;padding:13px 14px;cursor:pointer;
-    transition:transform .12s,background .15s,border-color .15s}
-  .cta:hover{background:linear-gradient(180deg,rgba(59,130,246,.36),rgba(59,130,246,.18));border-color:rgba(127,176,255,.75)}
-  .cta:active{transform:translateY(1px) scale(.995)}
-  .cta.ghost{background:rgba(148,170,220,.06);border-color:var(--line);color:var(--muted);flex:0 0 auto;min-width:0}
-  .cta.ghost:hover{background:rgba(148,170,220,.12);color:var(--text)}
-  .cta:focus-visible{outline:2px solid var(--blue-lt);outline-offset:2px}
-  a.link{color:var(--blue-lt);text-decoration:none;border-bottom:1px solid rgba(127,176,255,.35)}
-  a.link:hover{border-bottom-color:var(--blue-lt)}
-  .src{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--dim);margin-top:14px;display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
-  .src a{white-space:nowrap}
-  .desk-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--mono);
-    font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(95,109,140,.85);pointer-events:none;
-    display:none;transition:opacity .4s ease}
-  .desk-hint.hidden{opacity:0}
-  @media (min-width:700px){.desk-hint{display:block}}
-  .tl{margin-top:14px;display:flex;flex-direction:column;gap:1px;font-family:var(--mono)}
-  .tl-row{display:flex;gap:10px;font-size:10.5px;letter-spacing:.05em;color:var(--muted);padding:2.5px 0;border-bottom:1px solid rgba(148,170,220,.06)}
-  .tl-n{color:var(--dim);width:16px;flex:0 0 16px}
-  .tl-name{flex:1;color:#c3cee6}
-  .tl-year{color:var(--dim);text-transform:uppercase;font-size:9.5px;white-space:nowrap}
-  .projs{display:flex;flex-direction:column;gap:7px;margin-top:12px}
-  .proj{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:#c3cee6;font-size:12.5px;
-    border-bottom:1px solid rgba(148,170,220,.08);padding-bottom:6px}
-  .proj b{color:var(--blue-lt);font-weight:600;white-space:nowrap}
-  .proj span{color:var(--muted);font-size:11.5px}
-  .proj:hover b{text-decoration:underline}
-  .hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;
-    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);pointer-events:none;
-    animation:fade 2.6s ease-in-out infinite}
-  @keyframes fade{50%{opacity:.35}}
-  .skip{position:absolute;inset:0;background:none;border:0;cursor:pointer;padding:0}
-</style>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Tuhin Chakrabarty","jobTitle":"Software Engineer 2","worksFor":{"@type":"Organization","name":"PayU"},"url":"https://tuhin-snapd.github.io/","email":"mailto:tuhinchakrabarty14@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology"},"sameAs":["https://github.com/Tuhin-SnapD","https://www.linkedin.com/in/tuhin-chakrabarty-1074aa19b/","https://tuhinc.netlify.app"]}
+</script>
 </head>
 <body>
-  <div id="stage">
-    <canvas id="game" aria-label="In Transit playfield"></canvas>
-    <header id="hud" class="hidden">
-      <div class="hud-left">
-        <div class="kicker"><span id="lvl">01</span><span class="dot"></span><b id="lvlname">Boisar</b><span id="year">2001</span><span id="combo"></span></div>
-        <div id="bar"><i></i></div>
-      </div>
-      <div class="hud-right">
-        <div id="stumbles"></div>
-        <button class="btn" id="mute" aria-label="Toggle sound" title="Sound (M)">
-          <svg viewBox="0 0 24 24"><path id="mutePath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z"/></svg>
-        </button>
-        <button class="btn" id="pause" aria-label="Pause" title="Pause (P)">
-          <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-        </button>
-      </div>
-    </header>
-    <div id="overlay"></div>
-    <div id="hint">drag or tap to steer</div>
-    <div id="deskhint" class="desk-hint hidden">&#8592; &#8594; steer &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; M sound</div>
+
+<a class="skip" href="#view-wrap">Skip to content</a>
+
+<header class="topbar">
+  <span class="topbar-l"><i class="led" aria-hidden="true"></i>TUHIN_OS <b>v1.0</b><span class="tb-more"> <span class="sep">//</span> USER: GUEST <span class="sep">//</span> NODE: BENGALURU_IN</span></span>
+  <span class="topbar-r"><a href="https://github.com/Tuhin-SnapD" target="_blank" rel="noopener">GITHUB: TUHIN-SNAPD</a><span class="sep tb-more">//</span><span id="clock" aria-label="Local time in Bengaluru">--:--:-- IST</span></span>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>SOFTWARE ENGINEER 2 <b>@ PAYU</b></span><span>ACCOUNT AGGREGATOR PLATFORM</span><span>PRISM: 25–30 TPS <b>→ 280–300 TPS</b></span><span>10 LAKH+ USERS</span><span>KUBERNETES · TERRAFORM · JENKINS</span><span>OTEL · PROMETHEUS · GRAFANA</span><span>BANK OF AMERICA <b>2023–2025</b></span><span>VIT VELLORE <b>2023</b></span><span>14 REPOSITORIES · <b>3 LIVE DEMOS</b></span><span>OPEN SOURCE: 3 UPSTREAM MERGES</span>
+    <span>SOFTWARE ENGINEER 2 <b>@ PAYU</b></span><span>ACCOUNT AGGREGATOR PLATFORM</span><span>PRISM: 25–30 TPS <b>→ 280–300 TPS</b></span><span>10 LAKH+ USERS</span><span>KUBERNETES · TERRAFORM · JENKINS</span><span>OTEL · PROMETHEUS · GRAFANA</span><span>BANK OF AMERICA <b>2023–2025</b></span><span>VIT VELLORE <b>2023</b></span><span>14 REPOSITORIES · <b>3 LIVE DEMOS</b></span><span>OPEN SOURCE: 3 UPSTREAM MERGES</span>
   </div>
-  <script type="module" src="/src/main.js"></script>
+</div>
+
+<div class="shell">
+
+  <aside class="rail" aria-label="System dossier">
+    <div class="rail-h">SYSTEM DOSSIER<i class="led" aria-hidden="true"></i></div>
+    <dl class="kv">
+      <div><dt>SYS</dt><dd>TUHIN_OS v1.0</dd></div>
+      <div><dt>UPTIME</dt><dd id="uptime">00:00:00</dd></div>
+      <div><dt>VIEW</dt><dd id="rail-view">ABOUT</dd></div>
+      <div><dt>ROLE</dt><dd>SWE II @ PAYU</dd></div>
+      <div><dt>BASE</dt><dd>BENGALURU, IN</dd></div>
+    </dl>
+
+    <div class="rail-block">
+      <div class="rail-h2">PUBLIC REPOS BY PRIMARY LANGUAGE</div>
+      <ul class="bars">
+        <li><span>Python</span><b>56%</b><i style="--w:56%"></i></li>
+        <li><span>Go</span><b>12%</b><i style="--w:12%"></i></li>
+        <li><span>JavaScript</span><b>12%</b><i style="--w:12%"></i></li>
+        <li><span>TypeScript</span><b>6%</b><i style="--w:6%"></i></li>
+        <li><span>Rust</span><b>6%</b><i style="--w:6%"></i></li>
+        <li><span>HTML</span><b>6%</b><i style="--w:6%"></i></li>
+      </ul>
+      <p class="rail-note">Counted across the 16 non-archived repositories with a detected language.</p>
+    </div>
+
+    <div class="rail-block rail-themes">
+      <div class="rail-h2">THEME</div>
+      <div class="themes" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="blue" class="on"><i style="--c:#3b82f6"></i>BLUE</button>
+        <button type="button" data-theme-set="amber"><i style="--c:#f5b544"></i>AMBER</button>
+        <button type="button" data-theme-set="mint"><i style="--c:#34d399"></i>MINT</button>
+        <button type="button" data-theme-set="mono"><i style="--c:#c8d2e8"></i>MONO</button>
+      </div>
+    </div>
+
+    <div class="rail-block rail-keys">
+      <div class="rail-h2">KEYS</div>
+      <p class="rail-note"><kbd>1</kbd>–<kbd>5</kbd> views &nbsp; <kbd>t</kbd> theme<br /><kbd>/</kbd> terminal &nbsp; <kbd>?</kbd> help</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="view-wrap" id="view-wrap">
+
+      <!-- ABOUT -->
+      <section class="view" id="view-about" data-view="about" aria-labelledby="h-about">
+        <h1 class="h" id="h-about"><span class="p" aria-hidden="true">&gt;_</span>about</h1>
+
+        <div class="about-grid">
+          <figure class="idcard">
+            <img src="/assets/tuhin.webp" width="320" height="320" alt="Pixel-art portrait of Tuhin Chakrabarty" />
+            <figcaption>
+              <dl class="kv kv-sm">
+                <div><dt>ID</dt><dd>TUHIN_01</dd></div>
+                <div><dt>ROLE</dt><dd>SWE II @ PAYU</dd></div>
+                <div><dt>LOC</dt><dd>BENGALURU, IN</dd></div>
+                <div><dt>STATUS</dt><dd><span class="badge live">SHIPPING</span></dd></div>
+              </dl>
+            </figcaption>
+          </figure>
+
+          <div class="about-body">
+            <p class="lede">Payment backends where being correct beats being clever.</p>
+            <p>I build Python and C++ services and the platform they run on: Kubernetes and Docker on AWS, Terraform, Jenkins, OpenTelemetry, Prometheus and Grafana. Four years in fintech and capital markets — consent and credit infrastructure at PayU, trading-platform tooling at Bank of America before that.</p>
+
+            <dl class="facts">
+              <div><dt>&gt; NOW</dt><dd>Payment and consent platform work at PayU, and developer tooling in the open: CodeMind and Traceveil both run today.</dd></div>
+              <div><dt>&gt; FOCUS</dt><dd>Payment and consent infrastructure, event-driven ingestion at scale, reliability and observability.</dd></div>
+              <div><dt>&gt; SCALE</dt><dd>SMS ingestion at ~50 TPS for a million users; PRISM scaled from 25–30 TPS to 280–300 TPS.</dd></div>
+              <div><dt>&gt; EDUCATION</dt><dd>B.Tech, Computer Science and Engineering, VIT Vellore, 2019–2023.</dd></div>
+              <div><dt>&gt; OPEN SOURCE</dt><dd>Merged upstream in miniflux, Prefect and APScheduler. <a href="#/oss" data-go="oss">Read the diffs</a>.</dd></div>
+            </dl>
+
+            <div class="chips" aria-label="Technical skills">
+              <span>Python</span><span>Java</span><span>C++</span><span>TypeScript</span><span>SQL</span>
+              <span>FastAPI</span><span>Django</span><span>Flask</span><span>Tornado</span><span>Node.js</span>
+              <span>Kubernetes</span><span>Docker</span><span>Terraform</span><span>Ansible</span><span>Jenkins</span><span>AWS</span><span>GCP</span>
+              <span>Kafka</span><span>RabbitMQ</span><span>PostgreSQL</span><span>Redis</span><span>DynamoDB</span>
+              <span>OpenTelemetry</span><span>Prometheus</span><span>Grafana</span>
+            </div>
+
+            <ul class="stats">
+              <li><b>4</b><span>years in production</span></li>
+              <li><b>3</b><span>merged upstream</span></li>
+              <li><b>3</b><span>live demos</span></li>
+              <li><b>14</b><span>repositories</span></li>
+            </ul>
+
+            <p class="foot-note">Everything below is drawn from the repositories themselves. Where something is designed but not built, it says so.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORK -->
+      <section class="view" id="view-work" data-view="work" aria-labelledby="h-work" hidden>
+        <h2 class="h" id="h-work"><span class="p" aria-hidden="true">&gt;_</span>work</h2>
+
+        <article class="job">
+          <header class="job-h">
+            <h3>PayU</h3>
+            <p class="job-meta"><span>SOFTWARE ENGINEER 2</span><span>BENGALURU, IN</span><span>DEC 2025 – PRESENT</span></p>
+          </header>
+          <ul class="bullets">
+            <li>Led PayU's Account Aggregator (AA TSP) platform and its migration into its own entity on live traffic, with parallel runs and a tested rollback window and no disruption to consent traffic.</li>
+            <li>Built the regulatory-compliant consent layer: REST data access, consent lifecycle and audit trails, then integrated that consent data into automated credit and risk decisions.</li>
+            <li>Led PRISM 2.0 to insights in under 5 seconds for 7 parallel users, down from 30 seconds serially at 1,500 messages each.</li>
+            <li>Scaled PRISM 6–7x, from 25–30 TPS to 180–200 TPS across 10 lakh+ users with no added resources, then to 280–300 TPS by consolidating microservices into one service.</li>
+            <li>Built per-tenant encryption with AWS Nitro Enclaves and KMS, plus isolated per-tenant processing.</li>
+            <li>Ran the platform on Kubernetes, Docker and Terraform with Jenkins pipelines on AWS, and instrumented it with OpenTelemetry, Prometheus and Grafana.</li>
+          </ul>
+          <div class="chips"><span>Python</span><span>Kubernetes</span><span>AWS</span><span>Terraform</span><span>Jenkins</span><span>Kafka</span><span>Redis</span><span>PostgreSQL</span><span>OpenTelemetry</span></div>
+        </article>
+
+        <article class="job">
+          <header class="job-h">
+            <h3>Bank of America</h3>
+            <p class="job-meta"><span>SOFTWARE ENGINEER 1</span><span>GIFT CITY, IN</span><span>JUL 2023 – NOV 2025</span></p>
+          </header>
+          <ul class="bullets">
+            <li>Designed Optimus, a Python/Tornado support-automation platform with a RASA NLU interface.</li>
+            <li>Built a React and Flask regression framework that cut manual QA effort by about 90%.</li>
+            <li>Developed low-latency C++ and Python services for the Global Repo Trading Platform (Apex/Martini), and resolved sequence-management issues across distributed trading systems before they reached production.</li>
+            <li>Managed Ansible releases and led SSH/SFTP remediation across 40+ systems; replaced 50+ legacy applications.</li>
+            <li>Mentored engineers and reviewed code as SME for Quartz and Optimus in L3/L4 support; won two Global Gold awards.</li>
+          </ul>
+          <div class="chips"><span>Python</span><span>C++</span><span>Tornado</span><span>React</span><span>Flask</span><span>Ansible</span><span>SQL</span></div>
+        </article>
+
+        <article class="job job-edu">
+          <header class="job-h">
+            <h3>Vellore Institute of Technology</h3>
+            <p class="job-meta"><span>B.TECH, COMPUTER SCIENCE AND ENGINEERING</span><span>2019 – 2023</span></p>
+          </header>
+          <p class="bullets-p">GPA 8.6/10.0. Merit Holder (Honors), VIT Merit Scholarship.</p>
+        </article>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="view" id="view-projects" data-view="projects" aria-labelledby="h-projects" hidden>
+        <h2 class="h" id="h-projects"><span class="p" aria-hidden="true">&gt;_</span>projects</h2>
+        <p class="sub">Fourteen repositories. Three of them run in a browser right now; the rest are services you start yourself, or design records with no code yet. Each card says which.</p>
+
+        <div class="grid">
+
+          <article class="card" id="p-codemind">
+            <div class="card-top"><span class="sector">SECTOR_01</span><span class="badge live">LIVE DEMO</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/codemind" target="_blank" rel="noopener">CodeMind</a></h3>
+            <p class="kind">Codebase intelligence</p>
+            <p>Indexes a Git repository into files, symbols, routes, tests and CI history, then answers questions with citations pinned to a commit, path and line range.</p>
+            <p class="state">Phases 1–7 implemented. Reviewable patch proposals and an opt-in sandbox runner in phase 8; automated patch generation is future work.</p>
+            <div class="chips"><span>Python</span><span>FastAPI</span><span>Tree-sitter</span><span>PostgreSQL</span><span>Qdrant</span></div>
+            <div class="card-links"><a href="https://tuhin-snapd-codemind.hf.space/" target="_blank" rel="noopener">demo &rarr;</a><a href="https://github.com/Tuhin-SnapD/codemind" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-traceveil">
+            <div class="card-top"><span class="sector">SECTOR_02</span><span class="badge live">LIVE DEMO</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/Traceveil" target="_blank" rel="noopener">Traceveil</a></h3>
+            <p class="kind">Data-deletion auditing</p>
+            <p>Links each deletion request to trusted current and historical identifiers, evaluates the evidence as of a point-in-time cutoff, scores residual risk and writes a reviewable report.</p>
+            <p class="state">Engine, CLI, local console and JSON/CSV/HTML exports implemented and covered by end-to-end tests. Runs on the Python standard library; no LLM, no network, no destructive action.</p>
+            <div class="chips"><span>Python</span><span>Stdlib only</span><span>SQLite</span><span>CLI</span></div>
+            <div class="card-links"><a href="https://tuhin-snapd-traceveil.hf.space" target="_blank" rel="noopener">demo &rarr;</a><a href="https://github.com/Tuhin-SnapD/Traceveil" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-shardx">
+            <div class="card-top"><span class="sector">SECTOR_03</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/shardx" target="_blank" rel="noopener">ShardX</a></h3>
+            <p class="kind">Distributed search</p>
+            <p>Sharded BM25 search in Go over Pebble, with synchronous primary/replica writes and etcd-coordinated leadership behind a persisted write fence.</p>
+            <p class="state">Phase 4. Automatic promotion after a node outage, elastic rebalancing, caching and TLS are not implemented, and no benchmark numbers are claimed.</p>
+            <div class="chips"><span>Go</span><span>gRPC</span><span>Pebble</span><span>etcd</span><span>Next.js console</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/shardx" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-reconai">
+            <div class="card-top"><span class="sector">SECTOR_04</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/reconai" target="_blank" rel="noopener">ReconAI</a></h3>
+            <p class="kind">Payments ledger</p>
+            <p>Immutable double-entry journals, HMAC-verified webhook intake, an idempotent payment lifecycle and a transactional outbox with dead-letter redrive.</p>
+            <p class="state">Phases 1–2 built and running in Docker Compose. Settlement matching, the AI investigation assistant and human approvals are not implemented.</p>
+            <div class="chips"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Docker</span><span>Alembic</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/reconai" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-paisa">
+            <div class="card-top"><span class="sector">SECTOR_05</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/paisa-rs" target="_blank" rel="noopener">paisa-rs</a></h3>
+            <p class="kind">Ledger and reconciliation in Rust</p>
+            <p>Ingests payment events, posts balanced journals in integer minor units, matches gateway transactions against bank settlements, and replays history to prove the state is deterministic.</p>
+            <p class="state">Phases 1–7 built against an in-memory repository. PostgreSQL, Kafka, gRPC and OpenTelemetry are designed and documented, not running.</p>
+            <div class="chips"><span>Rust</span><span>REST</span><span>CLI</span><span>SHA-256 replay</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/paisa-rs" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-meetingmind">
+            <div class="card-top"><span class="sector">SECTOR_06</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/MeetingMind" target="_blank" rel="noopener">MeetingMind</a></h3>
+            <p class="kind">Meeting intelligence</p>
+            <p>Local-first meeting assistant: real-time transcription with faster-whisper, structured minutes and action items, and email and Teams triage. Bring your own keys.</p>
+            <p class="state">Transcription, minutes and the Teams and Jira integrations work today. The AssemblyAI and Deepgram clients are included but not wired into the streaming pipeline.</p>
+            <div class="chips"><span>Python</span><span>FastAPI</span><span>React</span><span>faster-whisper</span><span>SQLite</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/MeetingMind" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-k8s">
+            <div class="card-top"><span class="sector">SECTOR_07</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/Self-Healing-Kubernetes-Monitor" target="_blank" rel="noopener">Self-Healing Kubernetes Monitor</a></h3>
+            <p class="kind">Cluster recovery</p>
+            <p>Turns a Prometheus alert into a configured recovery action — restart pods, scale a deployment, roll back a rollout — and records the outcome in SQLite.</p>
+            <p class="state">Single-cluster and alert-driven, with a Flask dashboard and a Minikube workflow. No multi-cluster routing.</p>
+            <div class="chips"><span>Python</span><span>Kubernetes API</span><span>Prometheus</span><span>Alertmanager</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/Self-Healing-Kubernetes-Monitor" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-goproxy">
+            <div class="card-top"><span class="sector">SECTOR_08</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/GoProxy" target="_blank" rel="noopener">GoProxy</a></h3>
+            <p class="kind">Reverse proxy</p>
+            <p>Response caching, per-IP rate limiting, Prometheus and JSON metrics, and a small UI, in one Go process.</p>
+            <p class="state">A learning project and a single-process service, not a hardened edge proxy. There is no automated test suite.</p>
+            <div class="chips"><span>Go</span><span>HTTP</span><span>Prometheus</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/GoProxy" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-multicloud">
+            <div class="card-top"><span class="sector">SECTOR_09</span><span class="badge build">BUILT</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner" target="_blank" rel="noopener">One-Click Multi-Cloud Provisioner</a></h3>
+            <p class="kind">Infrastructure</p>
+            <p>Terraform and Ansible that deploy the same Flask service to AWS or Google Cloud behind Nginx and Gunicorn, with Prometheus monitoring and a health check before it reports success.</p>
+            <p class="state">A working starter, not a platform. Scaling, upgrades and multi-environment promotion are out of scope.</p>
+            <div class="chips"><span>Terraform</span><span>Ansible</span><span>AWS</span><span>GCP</span><span>Prometheus</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-newsmelt">
+            <div class="card-top"><span class="sector">SECTOR_10</span><span class="badge live">LIVE DEMO</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/NewsMelt-Advance-News-Finder" target="_blank" rel="noopener">NewsMelt</a></h3>
+            <p class="kind">News intelligence</p>
+            <p>Fetches and extracts articles, summarises each with Pegasus-XSum, ranks central themes on a LexRank-style similarity graph, and reads as an editorial dashboard.</p>
+            <p class="state">Working pipeline and dashboard, run with your own Tavily key; the hosted demo sleeps when idle. No automated test suite yet.</p>
+            <div class="chips"><span>Python</span><span>Streamlit</span><span>Pegasus</span><span>spaCy</span><span>Tavily</span></div>
+            <div class="card-links"><a href="https://newsmelt-byok.streamlit.app/" target="_blank" rel="noopener">demo &rarr;</a><a href="https://github.com/Tuhin-SnapD/NewsMelt-Advance-News-Finder" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-pricepilot">
+            <div class="card-top"><span class="sector">SECTOR_11</span><span class="badge demo">DEMO</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/PricePilot-Intelligent-Pricing-Dashboard" target="_blank" rel="noopener">PricePilot</a></h3>
+            <p class="kind">Pricing and forecasting</p>
+            <p>Demand and price-elasticity models implemented in-repo, served by a Django REST API, with a React dashboard for scenario analysis.</p>
+            <p class="state">A working demo of the modelling approach, run locally. Not a production pricing system.</p>
+            <div class="chips"><span>Python</span><span>Django</span><span>React</span><span>TypeScript</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/PricePilot-Intelligent-Pricing-Dashboard" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card" id="p-modelmesh">
+            <div class="card-top"><span class="sector">SECTOR_12</span><span class="badge early">EARLY</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/ModelMesh" target="_blank" rel="noopener">ModelMesh</a></h3>
+            <p class="kind">Inference control plane</p>
+            <p>An AI inference control plane built from the platform layer up: compose stack, migrations, observability wiring and CI are in place.</p>
+            <p class="state">Milestone 0 only. Provider adapters, domain tables and the dashboard are deferred.</p>
+            <div class="chips"><span>Python</span><span>FastAPI</span><span>Redis</span><span>Kafka</span><span>Docker</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/ModelMesh" target="_blank" rel="noopener">repo &rarr;</a></div>
+          </article>
+
+          <article class="card card-wide" id="p-design">
+            <div class="card-top"><span class="sector">SECTOR_13</span><span class="badge design">DESIGN ONLY</span></div>
+            <h3><a href="https://github.com/Tuhin-SnapD/conductor" target="_blank" rel="noopener">Conductor</a> &amp; <a href="https://github.com/Tuhin-SnapD/groundline" target="_blank" rel="noopener">Groundline</a></h3>
+            <p class="kind">Design records</p>
+            <p>Architecture documents and decision records for two systems I have not built yet: a durable multi-agent orchestrator with human checkpoints, and a permission-aware retrieval platform with checkable citations.</p>
+            <p class="state">No code in either repository. Fifteen and eleven ADRs respectively, kept public so the reasoning can be reviewed before implementation.</p>
+            <div class="chips"><span>ADRs</span><span>Architecture</span><span>No implementation</span></div>
+            <div class="card-links"><a href="https://github.com/Tuhin-SnapD/conductor" target="_blank" rel="noopener">conductor &rarr;</a><a href="https://github.com/Tuhin-SnapD/groundline" target="_blank" rel="noopener">groundline &rarr;</a></div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- OPEN SOURCE -->
+      <section class="view" id="view-oss" data-view="oss" aria-labelledby="h-oss" hidden>
+        <h2 class="h" id="h-oss"><span class="p" aria-hidden="true">&gt;_</span>open source</h2>
+        <p class="sub">Merged upstream, in other people's repositories.</p>
+
+        <ul class="prs">
+          <li>
+            <div class="pr-h"><a href="https://github.com/miniflux/v2/pull/4799" target="_blank" rel="noopener">miniflux/v2 #4799</a><span>MERGED 22 DEC 2026</span></div>
+            <p class="pr-t">fix(oauth2): return to the requested page after an OAuth2 login</p>
+            <p>The OAuth2 login redirect dropped the page the user asked for. It now returns there.</p>
+          </li>
+          <li>
+            <div class="pr-h"><a href="https://github.com/PrefectHQ/prefect/pull/24508" target="_blank" rel="noopener">prefect #24508</a><span>MERGED 21 DEC 2026</span></div>
+            <p class="pr-t">Fix two broken in-page anchors in the v3 docs</p>
+            <p>Two documentation anchors pointed at headings that had been renamed; both now resolve.</p>
+          </li>
+          <li>
+            <div class="pr-h"><a href="https://github.com/agronholm/apscheduler/pull/1262" target="_blank" rel="noopener">apscheduler #1262</a><span>MERGED 20 DEC 2026</span></div>
+            <p class="pr-t">Reject a negative interval in IntervalTrigger</p>
+            <p>A negative interval blocked unrelated jobs in the scheduler. The trigger now validates its interval and fails loudly; merged into 3.x after 412 passing tests.</p>
+          </li>
+        </ul>
+
+        <div class="panel">
+          <h3 class="panel-h">ALSO RUNNING</h3>
+          <p>Pull requests open across Python and Go projects — redis-py, anyio, dask, moto, pandas-stubs, taskiq, mealie and others — mostly bug fixes with a regression test attached. This site and the game are open source too.</p>
+          <div class="card-links"><a href="https://github.com/Tuhin-SnapD?tab=pull-requests" target="_blank" rel="noopener">all pull requests &rarr;</a><a href="https://github.com/Tuhin-SnapD/Tuhin-SnapD.github.io" target="_blank" rel="noopener">this site's source &rarr;</a></div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="view" id="view-contact" data-view="contact" aria-labelledby="h-contact" hidden>
+        <h2 class="h" id="h-contact"><span class="p" aria-hidden="true">&gt;_</span>contact</h2>
+        <p class="sub">Open a channel. No forms, no tracking — these go straight to the source.</p>
+
+        <ul class="links">
+          <li>
+            <a href="mailto:tuhinchakrabarty14@gmail.com">
+              <span class="lk-ico" aria-hidden="true">@</span>
+              <span class="lk-body"><b>Email</b><i>tuhinchakrabarty14@gmail.com</i></span>
+              <span class="lk-go">WRITE &rarr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/Tuhin-SnapD" target="_blank" rel="noopener">
+              <span class="lk-ico" aria-hidden="true">gh</span>
+              <span class="lk-body"><b>GitHub</b><i>github.com/Tuhin-SnapD</i></span>
+              <span class="lk-go">OPEN &rarr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/tuhin-chakrabarty-1074aa19b/" target="_blank" rel="noopener">
+              <span class="lk-ico" aria-hidden="true">in</span>
+              <span class="lk-body"><b>LinkedIn</b><i>tuhin-chakrabarty-1074aa19b</i></span>
+              <span class="lk-go">OPEN &rarr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://tuhinc.netlify.app/Tuhin_Chakrabarty_Resume.pdf" target="_blank" rel="noopener">
+              <span class="lk-ico" aria-hidden="true">pdf</span>
+              <span class="lk-body"><b>Résumé</b><i>one page, PDF</i></span>
+              <span class="lk-go">DOWNLOAD &rarr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://tuhinc.netlify.app" target="_blank" rel="noopener">
+              <span class="lk-ico" aria-hidden="true">web</span>
+              <span class="lk-body"><b>Portfolio</b><i>tuhinc.netlify.app — the long version</i></span>
+              <span class="lk-go">OPEN &rarr;</span>
+            </a>
+          </li>
+          <li>
+            <a href="/game/">
+              <span class="lk-ico" aria-hidden="true">&#9654;</span>
+              <span class="lk-body"><b>In Transit</b><i>eleven places that made a software engineer — a three-minute game</i></span>
+              <span class="lk-go">PLAY &rarr;</span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="foot-note">Bengaluru, India. This page loads no fonts, no analytics and no third-party scripts; your theme choice stays in this browser.</p>
+      </section>
+
+    </div>
+
+    <div class="term" id="term">
+      <div class="term-log" id="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+      <form class="term-in" id="term-form" autocomplete="off">
+        <label for="cmd" class="ps1">guest@tuhin:~$</label>
+        <input id="cmd" name="cmd" type="text" placeholder="type a command — 'help' to start" aria-label="Terminal command" spellcheck="false" autocapitalize="off" />
+              </form>
+    </div>
+  </main>
+</div>
+
+<nav class="dock" aria-label="Sections">
+  <span class="dock-name">Tuhin Chakrabarty</span>
+  <div class="dock-btns">
+    <button type="button" data-go="about" class="on">About</button>
+    <button type="button" data-go="work">Work</button>
+    <button type="button" data-go="projects">Projects</button>
+    <button type="button" data-go="oss"><span class="full">Open source</span><span class="short">OSS</span></button>
+    <button type="button" data-go="contact">Contact</button>
+  </div>
+</nav>
+
+<noscript><style>.view[hidden]{display:block!important}.term{display:none}</style></noscript>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>

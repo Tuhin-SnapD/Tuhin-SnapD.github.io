@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tuhin OS">
+  <rect width="64" height="64" rx="6" fill="#070a18"/>
+  <rect x="2" y="2" width="60" height="60" rx="5" fill="none" stroke="#3b82f6" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="2" y="2" width="60" height="13" fill="#3b82f6" fill-opacity=".14"/>
+  <circle cx="9" cy="8.5" r="2" fill="#3b82f6"/>
+  <path d="M16 27 L27 34 L16 41" fill="none" stroke="#7fb0ff" stroke-width="5" stroke-linecap="square"/>
+  <rect x="32" y="39" width="17" height="5" fill="#f5b544"/>
+</svg>
