@@ -13,12 +13,53 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var NAMES = { about: 'ABOUT', work: 'WORK', projects: 'PROJECTS', oss: 'OPEN SOURCE', contact: 'CONTACT' };
+  var PATHS = { about: '/', work: '/work/', projects: '/projects/', oss: '/open-source/', contact: '/contact/' };
+  var META = {
+    about: ['Tuhin Chakrabarty \u2014 Software Engineer 2 at PayU, Bengaluru',
+      'Tuhin Chakrabarty is a software engineer in Bengaluru building payment and consent infrastructure in Python on Kubernetes and AWS. Projects, open source and work history.'],
+    work: ['Work \u2014 Tuhin Chakrabarty, PayU and Bank of America',
+      'Four years in fintech and capital markets: consent and credit infrastructure at PayU, trading-platform tooling at Bank of America, and a B.Tech from VIT Vellore.'],
+    projects: ['Projects \u2014 Tuhin Chakrabarty',
+      'Fourteen repositories in Python, Go, Rust and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'],
+    oss: ['Open source \u2014 Tuhin Chakrabarty',
+      'Merged upstream in miniflux, Prefect and APScheduler, with the diffs: bug fixes and validation changes that shipped with a regression test.'],
+    contact: ['Contact \u2014 Tuhin Chakrabarty',
+      'Email, GitHub, LinkedIn, HackerRank, a one-page r\u00e9sum\u00e9 and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.']
+  };
+  var ORIGIN = 'https://tuhin-snapd.github.io';
+
+  function setMeta(name) {
+    var m = META[name];
+    if (!m) return;
+    var url = ORIGIN + PATHS[name];
+    document.title = m[0];
+    var put = function (sel, attr, val) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+    put('meta[name="description"]', 'content', m[1]);
+    put('meta[property="og:title"]', 'content', m[0]);
+    put('meta[property="og:description"]', 'content', m[1]);
+    put('meta[property="og:url"]', 'content', url);
+    put('link[rel="canonical"]', 'href', url);
+  }
   var current = 'about';
 
   /* ---------------- routing ---------------- */
   function viewFromHash() {
     var h = (location.hash || '').replace(/^#\/?/, '');
-    return NAMES[h] ? h : 'about';
+    return NAMES[h] ? h : null;
+  }
+
+  function viewFromPath() {
+    var p = location.pathname.replace(/\/+$/, '');
+    for (var k in PATHS) {
+      if (PATHS[k].replace(/\/+$/, '') === p) return k;
+    }
+    return null;
+  }
+
+  /* the URL is the source of truth: a real path per view, with the old hash
+     links still honoured so nothing that was shared before breaks */
+  function viewFromLocation() {
+    return viewFromHash() || viewFromPath() || 'about';
   }
 
   function go(name, opts) {
@@ -36,7 +77,7 @@
       }
     });
     railView.textContent = NAMES[name];
-    document.querySelectorAll('.dock-btns button').forEach(function (b) {
+    document.querySelectorAll('.dock-btn').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-go') === name);
       if (b.getAttribute('data-go') === name) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
@@ -47,7 +88,10 @@
       main.classList.add('sweeping');
     }
     wrap.scrollTop = 0;
-    if (location.hash !== '#/' + name) history.replaceState(null, '', '#/' + name);
+    setMeta(name);
+    if (opts.push !== false && location.pathname !== PATHS[name]) {
+      history.pushState({ view: name }, '', PATHS[name]);
+    }
     if (opts.focus) {
       var h = document.querySelector('#view-' + name + ' .h');
       if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -61,7 +105,8 @@
     });
   });
 
-  window.addEventListener('hashchange', function () { go(viewFromHash()); });
+  window.addEventListener('hashchange', function () { go(viewFromLocation(), { push: false }); });
+  window.addEventListener('popstate', function () { go(viewFromLocation(), { push: false }); });
 
   /* ---------------- terminal ---------------- */
   var queue = [];
@@ -393,7 +438,7 @@
   try { saved = localStorage.getItem('tuhin-os-theme'); } catch (e) {}
   setTheme(THEMES.indexOf(saved) >= 0 ? saved : 'blue');
 
-  go(viewFromHash());
+  go(viewFromLocation(), { push: false });
 
   var boot = [
     ['TUHIN_OS v1.0 — cold boot', 'dim', 0],

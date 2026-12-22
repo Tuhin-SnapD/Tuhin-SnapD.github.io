@@ -8,7 +8,7 @@
 //
 // Keeping this here rather than in the deploy workflow means `npm run build`
 // produces the same tree locally as Pages publishes.
-import { cp, mkdir, readdir, stat } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -28,6 +28,15 @@ for (const [from, to] of copies) {
   const src = root + from;
   if (!existsSync(src)) throw new Error('missing ' + from);
   await cp(src, dist + '/' + to, { recursive: true, force: true });
+}
+
+// keep the old build out of search results without touching the source copy
+const previewHtml = await readFile(dist + '/preview/index.html', 'utf8');
+if (!previewHtml.includes('name="robots"')) {
+  await writeFile(
+    dist + '/preview/index.html',
+    previewHtml.replace('<head>', '<head>\n  <meta name="robots" content="noindex" />')
+  );
 }
 
 if (!existsSync(dist + '/game/index.html')) {

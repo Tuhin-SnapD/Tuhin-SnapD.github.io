@@ -26,7 +26,10 @@
 <link rel="apple-touch-icon" href="/assets/icon-180.png" />
 <link rel="stylesheet" href="/assets/site.css" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Tuhin Chakrabarty","jobTitle":"Software Engineer 2","worksFor":{"@type":"Organization","name":"PayU"},"url":"https://tuhin-snapd.github.io/","email":"mailto:tuhinchakrabarty14@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology"},"sameAs":["https://github.com/Tuhin-SnapD","https://www.linkedin.com/in/tuhin-chakrabarty-1074aa19b/","https://tuhinc.netlify.app"]}
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Person","@id":"https://tuhin-snapd.github.io/#person","name":"Tuhin Chakrabarty","jobTitle":"Software Engineer 2","worksFor":{"@type":"Organization","name":"PayU"},"url":"https://tuhin-snapd.github.io/","image":"https://tuhin-snapd.github.io/assets/tuhin.webp","email":"mailto:tuhinchakrabarty14@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressRegion":"Karnataka","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology"},"knowsAbout":["Python","Go","C++","Kubernetes","AWS","Terraform","OpenTelemetry","distributed systems","payment infrastructure"],"sameAs":["https://github.com/Tuhin-SnapD","https://www.linkedin.com/in/tuhin-chakrabarty-1074aa19b/","https://www.hackerrank.com/profile/tuhinchakrabart1","https://tuhinc.netlify.app"]},
+ {"@type":"WebSite","@id":"https://tuhin-snapd.github.io/#website","url":"https://tuhin-snapd.github.io/","name":"Tuhin Chakrabarty","description":"Software engineer in Bengaluru: payment and consent infrastructure, projects and open source.","inLanguage":"en","publisher":{"@id":"https://tuhin-snapd.github.io/#person"}}
+]}
 </script>
 </head>
 <body>
@@ -116,7 +119,7 @@
               <div><dt>&gt; FOCUS</dt><dd>Payment and consent infrastructure, event-driven ingestion at scale, reliability and observability.</dd></div>
               <div><dt>&gt; SCALE</dt><dd>SMS ingestion at ~50 TPS for a million users; PRISM scaled from 25–30 TPS to 280–300 TPS.</dd></div>
               <div><dt>&gt; EDUCATION</dt><dd>B.Tech, Computer Science and Engineering, VIT Vellore, 2019–2023.</dd></div>
-              <div><dt>&gt; OPEN SOURCE</dt><dd>Merged upstream in miniflux, Prefect and APScheduler. <a href="#/oss" data-go="oss">Read the diffs</a>.</dd></div>
+              <div><dt>&gt; OPEN SOURCE</dt><dd>Merged upstream in miniflux, Prefect and APScheduler. <a href="/open-source/" data-go="oss">Read the diffs</a>.</dd></div>
             </dl>
 
             <div class="chips" aria-label="Technical skills">
@@ -413,6 +416,7 @@
         <p class="foot-note">Bengaluru, India. This page loads no fonts, no analytics and no third-party scripts; your theme and terminal size stay in this browser.</p>
       </section>
 
+      <p class="crawl">Tuhin Chakrabarty is a software engineer in Bengaluru, India. He builds payment and consent infrastructure in Python, Go and C++ on Kubernetes and AWS, with OpenTelemetry, Prometheus and Grafana for observability, and writes developer tools in the open.</p>
     </div>
 
     <div class="term" id="term">
@@ -432,11 +436,11 @@
 <nav class="dock" aria-label="Sections">
   <span class="dock-name">Tuhin Chakrabarty</span>
   <div class="dock-btns">
-    <button type="button" data-go="about" class="on">About</button>
-    <button type="button" data-go="work">Work</button>
-    <button type="button" data-go="projects">Projects</button>
-    <button type="button" data-go="oss"><span class="full">Open source</span><span class="short">OSS</span></button>
-    <button type="button" data-go="contact">Contact</button>
+    <a class="dock-btn on" href="/" data-go="about">About</a>
+    <a class="dock-btn" href="/work/" data-go="work">Work</a>
+    <a class="dock-btn" href="/projects/" data-go="projects">Projects</a>
+    <a class="dock-btn" href="/open-source/" data-go="oss"><span class="full">Open source</span><span class="short">OSS</span></a>
+    <a class="dock-btn" href="/contact/" data-go="contact">Contact</a>
   </div>
 </nav>
 

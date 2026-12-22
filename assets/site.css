@@ -163,6 +163,7 @@ kbd{font:inherit; border:1px solid var(--line2); padding:1px 4px; color:var(--mu
 .stats li:last-child{border-right:0}
 .stats b{display:block; font:700 21px/1 var(--mono); color:var(--acc-lt); letter-spacing:-.01em}
 .stats span{display:block; margin-top:4px; font:9px/1.4 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
+.crawl{margin:22px 0 0; padding-top:14px; border-top:1px solid var(--line); color:var(--dim); font:11px/1.7 var(--mono); max-width:82ch}
 .foot-note{margin:16px 0 0; font:11px/1.6 var(--mono); color:var(--dim); letter-spacing:.02em; max-width:70ch}
 
 .chips{display:flex; flex-wrap:wrap; gap:5px; margin:14px 0 0}
@@ -309,13 +310,13 @@ body.resizing .term-grip::before{background:var(--acc); width:68px}
 }
 .dock-name{font:600 14px/1 var(--mono); letter-spacing:-.01em; color:var(--text); white-space:nowrap}
 .dock-btns{display:flex; align-items:center; gap:2px}
-.dock-btns button{
-  appearance:none; background:none; border:2px solid transparent; color:var(--muted); cursor:pointer;
+.dock-btns .dock-btn{
+  appearance:none; text-decoration:none; display:inline-flex; align-items:center; background:none; border:2px solid transparent; color:var(--muted); cursor:pointer;
   font:600 11px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; padding:9px 12px;
 }
-.dock-btns button:hover{color:var(--text); border-color:var(--line2)}
+.dock-btns .dock-btn:hover{color:var(--text); border-color:var(--line2)}
 .dock-btns .short{display:none}
-.dock-btns button.on{background:var(--acc); border-color:var(--acc); color:#04060e}
+.dock-btns .dock-btn.on{background:var(--acc); border-color:var(--acc); color:#04060e}
 
 /* ---------- responsive ---------- */
 @media (max-width:860px){
@@ -357,7 +358,7 @@ body.resizing .term-grip::before{background:var(--acc); width:68px}
   .dock{padding:0 6px}
   .dock-name{display:none}
   .dock-btns{width:100%; justify-content:space-between}
-  .dock-btns button{flex:1 1 0; min-height:44px; display:flex; align-items:center; justify-content:center; padding:0 2px; font-size:9.5px; letter-spacing:.06em}
+  .dock-btns .dock-btn{flex:1 1 0; min-height:44px; display:flex; align-items:center; justify-content:center; padding:0 2px; font-size:9.5px; letter-spacing:.06em}
   .grid{grid-template-columns:1fr}
   .facts>div{grid-template-columns:1fr; gap:2px}
   .stats li{flex:1 1 45%}
