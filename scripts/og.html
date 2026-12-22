@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  Source for assets/og.png (the 1200x630 link preview) and the recipe for the
+  portrait files in assets/.
+
+  Render this file at exactly 1200x630 with any browser (headless Chrome:
+  google-chrome --headless --screenshot=og.png --window-size=1200,630 og.html)
+  and save the result as assets/og.png.
+
+  The portrait is cut from public/images/tuhin.jpg in the Portfolio repository
+  (771x963), not from the old 320px avatar:
+
+    crop      (60, 120) to (700, 760)   -> 640x640, head and shoulders
+    resize    to 72x72 with a box filter (area average)
+    grade     saturation 0.9, contrast 1.08
+    palette   quantise to 48 colours, no dithering
+    vignette  soft ellipse, 38% towards #060916 at the edges
+    export    nearest-neighbour up to 216, 288, 432, 576 and 864 px as WebP
+
+  Whole-number upscales only, and the page renders them with
+  image-rendering: pixelated, so the blocks stay square on any display.
+-->
+
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>OG card — Tuhin Chakrabarty</title>
+<style>
+  @page { size: 1200px 630px; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{
+    background:
+      radial-gradient(900px 520px at 78% -18%, rgba(59,130,246,.20), transparent 62%),
+      radial-gradient(700px 460px at 6% 112%, rgba(245,181,68,.10), transparent 60%),
+      #070a18;
+    color:#e9edf9;
+    font-family:"DejaVu Sans Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    position:relative;
+  }
+  body::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(148,170,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,170,220,.07) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 60% 40%, #000 20%, transparent 82%);
+  }
+  .frame{position:absolute;inset:26px;border:2px solid rgba(148,170,220,.30);display:flex;flex-direction:column}
+  .bar{height:38px;border-bottom:2px solid rgba(148,170,220,.30);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#93a4bf}
+  .bar b{color:#e9edf9}
+  .led{display:inline-block;width:7px;height:7px;background:#3b82f6;box-shadow:0 0 10px #3b82f6;margin-right:10px}
+  .body{flex:1;display:flex;align-items:center;gap:38px;padding:28px 40px 26px}
+  .portrait{width:252px;height:252px;border:2px solid rgba(148,170,220,.34);box-shadow:8px 8px 0 rgba(0,0,0,.5);position:relative;flex:0 0 auto;overflow:hidden}
+  .portrait img{width:100%;height:100%;display:block;image-rendering:auto}
+  .portrait::after{content:"ID";position:absolute;top:0;right:0;background:#3b82f6;color:#04060e;font-size:11px;font-weight:700;letter-spacing:.16em;padding:5px 8px}
+  .text{min-width:0}
+  .prompt{color:#3b82f6;font-size:20px;letter-spacing:.02em}
+  .name{font-size:50px;line-height:1.02;font-weight:700;letter-spacing:-.02em;margin-top:10px}
+  .line{font-size:21px;line-height:1.32;color:#c3cee6;margin-top:16px;max-width:640px}
+  .stats{display:flex;gap:0;margin-top:26px;border:2px solid rgba(148,170,220,.28);width:fit-content}
+  .stats div{padding:10px 18px;border-right:1px solid rgba(148,170,220,.22)}
+  .stats div:last-child{border-right:0}
+  .stats b{display:block;font-size:22px;color:#7fb0ff;letter-spacing:-.01em}
+  .stats span{display:block;margin-top:4px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#5f6d8c}
+  .foot{height:44px;border-top:2px solid rgba(148,170,220,.30);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#93a4bf}
+  .foot .url{color:#7fb0ff}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="bar"><span><i class="led"></i>TUHIN_OS <b>v1.0</b> // USER: GUEST</span><span>NODE: BENGALURU_IN</span></div>
+    <div class="body">
+      <div class="portrait"><img src="../assets/tuhin-576.webp" alt="" /></div>
+      <div class="text">
+        <div class="prompt">&gt;_ tuhin chakrabarty</div>
+        <div class="name">Payment backends where<br />being correct beats<br />being clever.</div>
+        <div class="line">Software Engineer 2 at PayU, Bengaluru. Python and C++ services, and the platform under them.</div>
+        <div class="stats">
+          <div><b>4</b><span>years</span></div>
+          <div><b>3</b><span>upstream merges</span></div>
+          <div><b>3</b><span>live demos</span></div>
+          <div><b>14</b><span>repositories</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>SYSTEM DOSSIER // SOFTWARE ENGINEER</span><span class="url">tuhin-snapd.github.io</span></div>
+  </div>
+</body>
+</html>

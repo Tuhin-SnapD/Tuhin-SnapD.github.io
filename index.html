@@ -12,8 +12,18 @@
 <meta property="og:description" content="Payment backends where being correct beats being clever. Projects, work and open source, with what runs and what does not." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tuhin-snapd.github.io/" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:site_name" content="Tuhin Chakrabarty" />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:image" content="https://tuhin-snapd.github.io/assets/og.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="TUHIN_OS console card: a pixel-art portrait, the line 'Payment backends where being correct beats being clever', and four stats." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://tuhin-snapd.github.io/assets/og.png" />
+<meta name="twitter:image:alt" content="TUHIN_OS console card for Tuhin Chakrabarty" />
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/assets/icon-180.png" />
 <link rel="stylesheet" href="/assets/site.css" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tuhin Chakrabarty","jobTitle":"Software Engineer 2","worksFor":{"@type":"Organization","name":"PayU"},"url":"https://tuhin-snapd.github.io/","email":"mailto:tuhinchakrabarty14@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology"},"sameAs":["https://github.com/Tuhin-SnapD","https://www.linkedin.com/in/tuhin-chakrabarty-1074aa19b/","https://tuhinc.netlify.app"]}
@@ -85,7 +95,11 @@
 
         <div class="about-grid">
           <figure class="idcard">
-            <img src="/assets/tuhin.webp" width="320" height="320" alt="Pixel-art portrait of Tuhin Chakrabarty" />
+            <img src="/assets/tuhin-576.webp"
+                 srcset="/assets/tuhin-216.webp 216w, /assets/tuhin-288.webp 288w, /assets/tuhin-432.webp 432w, /assets/tuhin-576.webp 576w, /assets/tuhin-864.webp 864w"
+                 sizes="(max-width: 860px) 168px, 246px"
+                 width="576" height="576" decoding="async"
+                 alt="Pixel-art portrait of Tuhin Chakrabarty" />
             <figcaption>
               <dl class="kv kv-sm">
                 <div><dt>ID</dt><dd>TUHIN_01</dd></div>
@@ -370,6 +384,13 @@
             </a>
           </li>
           <li>
+            <a href="https://www.hackerrank.com/profile/tuhinchakrabart1" target="_blank" rel="noopener">
+              <span class="lk-ico" aria-hidden="true">hr</span>
+              <span class="lk-body"><b>HackerRank</b><i>hackerrank.com/profile/tuhinchakrabart1</i></span>
+              <span class="lk-go">OPEN &rarr;</span>
+            </a>
+          </li>
+          <li>
             <a href="https://tuhinc.netlify.app/Tuhin_Chakrabarty_Resume.pdf" target="_blank" rel="noopener">
               <span class="lk-ico" aria-hidden="true">pdf</span>
               <span class="lk-body"><b>Résumé</b><i>one page, PDF</i></span>
@@ -392,12 +413,16 @@
           </li>
         </ul>
 
-        <p class="foot-note">Bengaluru, India. This page loads no fonts, no analytics and no third-party scripts; your theme choice stays in this browser.</p>
+        <p class="foot-note">Bengaluru, India. This page loads no fonts, no analytics and no third-party scripts; your theme and terminal size stay in this browser.</p>
       </section>
 
     </div>
 
     <div class="term" id="term">
+      <div class="term-grip" id="term-grip" role="separator" tabindex="0"
+           aria-orientation="horizontal" aria-label="Resize terminal"
+           aria-valuemin="96" aria-valuemax="400" aria-valuenow="96"
+           title="Drag to resize · double-click to reset"></div>
       <div class="term-log" id="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
       <form class="term-in" id="term-form" autocomplete="off">
         <label for="cmd" class="ps1">guest@tuhin:~$</label>

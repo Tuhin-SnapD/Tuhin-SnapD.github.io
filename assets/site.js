@@ -301,6 +301,69 @@
   tick();
   setInterval(tick, 1000);
 
+  /* ---------------- terminal resize (desktop only) ---------------- */
+  var term = document.getElementById('term');
+  var grip = document.getElementById('term-grip');
+  var TERM_MIN = 96, TERM_DEFAULT = 236;
+  var termH = null;
+
+  function termMax() { return Math.max(TERM_MIN + 60, Math.round(window.innerHeight * 0.5)); }
+  function clampTerm(h) { return Math.max(TERM_MIN, Math.min(termMax(), Math.round(h))); }
+
+  function setTermHeight(h, save, pad) {
+    termH = clampTerm(h);
+    root.style.setProperty('--term-h', termH + 'px');
+    if (pad !== false) root.style.setProperty('--term-pad', (termH + 24) + 'px');
+    grip.setAttribute('aria-valuenow', String(termH));
+    grip.setAttribute('aria-valuemin', String(TERM_MIN));
+    grip.setAttribute('aria-valuemax', String(termMax()));
+    if (save) { try { localStorage.setItem('tuhin-os-term', String(termH)); } catch (e) {} }
+  }
+
+  var drag = null;
+  grip.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { y: e.clientY, h: term.getBoundingClientRect().height };
+    /* hold the content padding still while dragging so the page does not reflow on every move */
+    root.style.setProperty('--term-pad', (Math.round(drag.h) + 24) + 'px');
+    document.body.classList.add('resizing');
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  grip.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    setTermHeight(drag.h + (drag.y - e.clientY), false, false);
+    e.preventDefault();
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    drag = null;
+    document.body.classList.remove('resizing');
+    try { if (grip.hasPointerCapture(e.pointerId)) grip.releasePointerCapture(e.pointerId); } catch (err) {}
+    setTermHeight(termH == null ? TERM_DEFAULT : termH, true);
+  }
+  grip.addEventListener('pointerup', endDrag);
+  grip.addEventListener('pointercancel', endDrag);
+  grip.addEventListener('dblclick', function () { setTermHeight(TERM_DEFAULT, true); });
+  grip.addEventListener('keydown', function (e) {
+    var step = e.shiftKey ? 96 : 24;
+    var h = term.getBoundingClientRect().height;
+    var handled = true;
+    if (e.key === 'ArrowUp') setTermHeight(h + step, true);
+    else if (e.key === 'ArrowDown') setTermHeight(h - step, true);
+    else if (e.key === 'PageUp') setTermHeight(h + 120, true);
+    else if (e.key === 'PageDown') setTermHeight(h - 120, true);
+    else if (e.key === 'Home') setTermHeight(termMax(), true);
+    else if (e.key === 'End') setTermHeight(TERM_MIN, true);
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+  window.addEventListener('resize', function () { if (termH != null) setTermHeight(termH, false); });
+
+  var savedTerm = 0;
+  try { savedTerm = parseInt(localStorage.getItem('tuhin-os-term'), 10) || 0; } catch (e) {}
+  if (savedTerm) setTermHeight(savedTerm, false);
+
   /* ---------------- keyboard ---------------- */
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
