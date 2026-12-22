@@ -1,59 +1,77 @@
-# In Transit
+# tuhin-snapd.github.io
 
-A short game about eleven places that made me a software engineer. It runs at
-**https://tuhin-snapd.github.io** and takes about three minutes.
+Two things live in this repository, both served from GitHub Pages:
 
-You steer a single point of light through each place, in order:
+| Path | What it is | How it is built |
+| --- | --- | --- |
+| `/` | A systems console: work, projects, open source and contact | `index.html` + `assets/`, hand-written, no build step |
+| `/game/` | **In Transit**, a three-minute game about eleven places | `game/`, built by Vite |
+| `/preview/` | An earlier build of the game, kept where it was | static, untouched |
 
-| | Chapter | Year | What you do |
-| --- | --- | --- | --- |
-| 01 | Boisar | 2001 | Wake the lights in the dark |
-| 02 | Pune | one year | Stay near the light that knows the way |
-| 03 | Kamala Niketan | six years | Spell the school's name on the board |
-| 04 | Rajashree Vidya Mandir | five years | Hop the stones across the river at Bharuch |
-| 05 | Vadodara | fifteen | Keep up with the pack |
-| 06 | FIITJEE | 2019 | Catch what you can. The door still closes |
-| 07 | VIT Vellore | 2019-2023 | Catch the next token: ECE, CSE, then the stack |
-| 08 | GIFT City | 2023-2025 | Bank of America, Global Markets: press when the price is in the band |
-| 09 | The low | | Fall, land, push off, climb |
-| 10 | PayU | Dec 2025 | Catch the unmatched entries, leave the matched ones |
-| 11 | Bengaluru | now | Climb through the gates toward a skyline that keeps rising |
+## The console (`/`)
 
-Nothing kills you. A stumble costs pride, and the closing card counts how many
-chapters you got through clean.
-
-## Controls
-
-- Drag anywhere on the playfield, or use the arrow keys / A and D.
-- Tap, click or press space when a chapter asks for it.
-- `P` pauses, `M` mutes. Sound is synthesised in the browser; nothing is downloaded.
-
-## How it is built
-
-Plain Canvas 2D and no dependencies: no game engine, no webfonts, no analytics,
-no tracking, no network requests except the eleven backdrops. The JavaScript is
-about 12 KB gzipped. Backdrops are 640x960 WebP, roughly 25 KB each, and only the
-current chapter's image and the next one are ever requested, so the first paint
-stays small and each later chapter arrives while the previous one is playing.
+A single page with five views — about, work, projects, open source, contact — a
+live command line, and four colour themes. No framework, no webfonts, no
+analytics, no third-party requests, no cookies: the only thing stored is your
+theme choice, in `localStorage`.
 
 ```
-src/core.js      canvas view, input, synthesised sound, particles, drawing helpers
-src/story.js     the eleven chapters: names, years, and the one line each says
-src/chapters.js  one small mechanic per chapter
-src/art.js       backdrop loader, one image per chapter
-src/main.js      state machine, HUD, timeline, stamps, closing card
+index.html          markup for all five views (works with JavaScript off)
+assets/site.css     all styling, ~19 KB
+assets/site.js      routing, terminal, clock, themes, ~13 KB
+assets/tuhin.webp   the portrait, 18 KB
+assets/icon.svg     favicon
 ```
 
-Every photograph is licensed and credited in [CREDITS.md](CREDITS.md).
+About 37 KB over the wire, gzipped, for the whole page.
+
+**Terminal commands:** `help`, `about`, `work`, `projects`, `oss`, `contact`,
+`ls`, `open <slug>`, `resume`, `game`, `theme <blue|amber|mint|mono>`,
+`clear`, `whoami`, `date`, `uptime`. `Tab` completes a view name, `↑` repeats
+the last command.
+
+**Keyboard:** `1`–`5` views, `t` cycles the theme, `/` focuses the terminal,
+`?` opens help.
+
+## The game (`/game/`)
+
+Plain Canvas 2D, no dependencies, about 12 KB gzipped. Eleven chapters, one
+mechanic each. Every photograph is licensed and credited in `CREDITS.md`.
+
+```
+game/index.html     the game's page
+game/src/core.js    canvas view, input, synthesised sound, particles, drawing
+game/src/story.js   the eleven chapters: names, years, the one line each says
+game/src/chapters.js  one small mechanic per chapter
+game/src/art.js     backdrop loader, one image per chapter
+game/src/main.js    state machine, HUD, timeline, stamps, closing card
+public/art/         the eleven backdrops, 640x960 WebP
+```
 
 ## Local development
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # static build into dist/
-npm run preview  # serve the build
+npm run build     # builds the game into dist/game
+npm run dev       # the game at http://localhost:3000/game/
 ```
 
-`main` deploys to GitHub Pages through `.github/workflows/deploy.yml` on every
-push: install, build, upload `dist`.
+To see the whole site the way Pages serves it, assemble the same tree the
+workflow builds and serve it:
+
+```bash
+npm run build
+mkdir -p dist
+cp index.html dist/index.html
+cp -r assets dist/assets
+cp -r public/art dist/art
+cp -r public/preview dist/preview
+cp public/favicon.svg dist/favicon.svg
+python3 -m http.server -d dist 8099
+```
+
+## Deploy
+
+`.github/workflows/deploy.yml` runs on every push to `main`: install, build the
+game into `dist/game`, copy the console and the static directories into `dist`,
+and publish `dist` to Pages.

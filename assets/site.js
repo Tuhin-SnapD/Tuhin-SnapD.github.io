@@ -1,0 +1,343 @@
+/* TUHIN_OS console — no dependencies, no network calls, ~7 KB gzipped. */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var views = Array.prototype.slice.call(document.querySelectorAll('.view'));
+  var wrap = document.getElementById('view-wrap');
+  var main = document.querySelector('.main');
+  var railView = document.getElementById('rail-view');
+  var log = document.getElementById('log');
+  var form = document.getElementById('term-form');
+  var input = document.getElementById('cmd');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var NAMES = { about: 'ABOUT', work: 'WORK', projects: 'PROJECTS', oss: 'OPEN SOURCE', contact: 'CONTACT' };
+  var current = 'about';
+
+  /* ---------------- routing ---------------- */
+  function viewFromHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    return NAMES[h] ? h : 'about';
+  }
+
+  function go(name, opts) {
+    if (!NAMES[name]) return;
+    opts = opts || {};
+    var changed = name !== current;
+    current = name;
+    views.forEach(function (v) {
+      var on = v.getAttribute('data-view') === name;
+      if (on) {
+        v.hidden = false;
+        if (changed) { v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; }
+      } else {
+        v.hidden = true;
+      }
+    });
+    railView.textContent = NAMES[name];
+    document.querySelectorAll('.dock-btns button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-go') === name);
+      if (b.getAttribute('data-go') === name) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    if (changed && !reduce.matches) {
+      main.classList.remove('sweeping');
+      void main.offsetWidth;
+      main.classList.add('sweeping');
+    }
+    wrap.scrollTop = 0;
+    if (location.hash !== '#/' + name) history.replaceState(null, '', '#/' + name);
+    if (opts.focus) {
+      var h = document.querySelector('#view-' + name + ' .h');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  }
+
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      go(el.getAttribute('data-go'), { focus: true });
+    });
+  });
+
+  window.addEventListener('hashchange', function () { go(viewFromHash()); });
+
+  /* ---------------- terminal ---------------- */
+  var queue = [];
+  var busy = false;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function addLine(text, cls) {
+    var d = document.createElement('div');
+    d.className = 'ln' + (cls ? ' ' + cls : '');
+    d.innerHTML = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    while (log.childElementCount > 120) log.removeChild(log.firstChild);
+  }
+
+  function drain() {
+    if (busy || !queue.length) return;
+    busy = true;
+    var item = queue.shift();
+    addLine(item.text, item.cls);
+    var wait = reduce.matches ? 0 : (item.delay == null ? 55 : item.delay);
+    setTimeout(function () { busy = false; drain(); }, wait);
+  }
+
+  function say(text, cls, delay) { queue.push({ text: text, cls: cls, delay: delay }); drain(); }
+
+  function link(href, label) {
+    return '<a href="' + href + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+  }
+
+  var PROJECTS = {
+    codemind: { name: 'CodeMind', line: 'Live demo — commit-pinned codebase intelligence.', url: 'https://tuhin-snapd-codemind.hf.space/' },
+    traceveil: { name: 'Traceveil', line: 'Live demo — evidence-first deletion auditing.', url: 'https://tuhin-snapd-traceveil.hf.space' },
+    shardx: { name: 'ShardX', line: 'Distributed BM25 search in Go. Self-hosted.', url: 'https://github.com/Tuhin-SnapD/shardx' },
+    reconai: { name: 'ReconAI', line: 'Payments ledger in Python. Docker Compose.', url: 'https://github.com/Tuhin-SnapD/reconai' },
+    paisa: { name: 'paisa-rs', line: 'Rust ledger and three-way reconciliation.', url: 'https://github.com/Tuhin-SnapD/paisa-rs' },
+    meetingmind: { name: 'MeetingMind', line: 'Local-first meeting assistant.', url: 'https://github.com/Tuhin-SnapD/MeetingMind' },
+    k8s: { name: 'Self-Healing Kubernetes Monitor', line: 'Prometheus alert to recovery action.', url: 'https://github.com/Tuhin-SnapD/Self-Healing-Kubernetes-Monitor' },
+    goproxy: { name: 'GoProxy', line: 'Caching, rate-limited reverse proxy in Go.', url: 'https://github.com/Tuhin-SnapD/GoProxy' },
+    multicloud: { name: 'One-Click Multi-Cloud Provisioner', line: 'Terraform and Ansible to AWS or GCP.', url: 'https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner' },
+    newsmelt: { name: 'NewsMelt', line: 'Live demo — news pipeline and editorial dashboard.', url: 'https://newsmelt-byok.streamlit.app/' },
+    pricepilot: { name: 'PricePilot', line: 'Pricing models, Django API, React dashboard.', url: 'https://github.com/Tuhin-SnapD/PricePilot-Intelligent-Pricing-Dashboard' },
+    modelmesh: { name: 'ModelMesh', line: 'Inference control plane, milestone 0.', url: 'https://github.com/Tuhin-SnapD/ModelMesh' },
+    conductor: { name: 'Conductor', line: 'Design record only. No code.', url: 'https://github.com/Tuhin-SnapD/conductor' },
+    groundline: { name: 'Groundline', line: 'Design record only. No code.', url: 'https://github.com/Tuhin-SnapD/groundline' }
+  };
+
+  var THEMES = ['blue', 'amber', 'mint', 'mono'];
+
+  function setTheme(name) {
+    if (THEMES.indexOf(name) < 0) return false;
+    root.setAttribute('data-theme', name);
+    document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-theme-set') === name);
+    });
+    try { localStorage.setItem('tuhin-os-theme', name); } catch (e) {}
+    return true;
+  }
+
+  document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-theme-set');
+      setTheme(t);
+      say('theme set to ' + t, 'ok', 0);
+    });
+  });
+
+  var HELP = [
+    ['about', 'who I am, in one screen'],
+    ['work', 'PayU and Bank of America'],
+    ['projects', 'the fourteen repositories'],
+    ['oss', 'merged upstream'],
+    ['contact', 'email, GitHub, LinkedIn, résumé'],
+    ['ls', 'list project slugs'],
+    ['open <slug>', 'open one project, e.g. open codemind'],
+    ['resume', 'download the one-page PDF'],
+    ['game', 'play In Transit'],
+    ['theme <name>', 'blue, amber, mint or mono'],
+    ['clear', 'clear this log'],
+    ['whoami', 'you are a guest'],
+    ['date', 'local time in Bengaluru'],
+    ['uptime', 'how long this page has been open']
+  ];
+
+  function run(raw) {
+    var cmd = raw.trim();
+    if (!cmd) return;
+    addLine(esc(cmd), 'cmd');
+    var parts = cmd.split(/\s+/);
+    var c = parts[0].toLowerCase();
+    var arg = parts[1] ? parts[1].toLowerCase() : '';
+
+    switch (c) {
+      case 'help':
+      case '?':
+        say('commands:', 'dim', 0);
+        HELP.forEach(function (h) {
+          say('  ' + h[0].padEnd(15, ' ') + h[1], null, 24);
+        });
+        say('Tab completes a section name. Arrow up repeats the last command.', 'dim', 30);
+        break;
+
+      case 'about': case 'work': case 'projects': case 'oss': case 'contact':
+        go(c, { focus: true });
+        say('view: ' + NAMES[c], 'ok', 0);
+        break;
+
+      case 'ls':
+        say(Object.keys(PROJECTS).join('  '), null, 0);
+        say('open <slug> to jump to one.', 'dim', 40);
+        break;
+
+      case 'open':
+        if (!arg) { say('open what? try: open codemind', 'warn'); break; }
+        if (!PROJECTS[arg]) { say('no project called "' + esc(arg) + '". try ls', 'err'); break; }
+        go('projects', { focus: true });
+        var p = PROJECTS[arg];
+        say(p.name + ' — ' + p.line, null, 0);
+        say(link(p.url, p.url), null, 60);
+        break;
+
+      case 'resume':
+        say(link('https://tuhinc.netlify.app/Tuhin_Chakrabarty_Resume.pdf', 'one page, PDF — opening'), 'ok', 0);
+        window.open('https://tuhinc.netlify.app/Tuhin_Chakrabarty_Resume.pdf', '_blank', 'noopener');
+        break;
+
+      case 'game':
+        say('In Transit — eleven places, three minutes. Opening /game/', 'ok', 0);
+        setTimeout(function () { location.href = '/game/'; }, reduce.matches ? 0 : 500);
+        break;
+
+      case 'github':
+        say(link('https://github.com/Tuhin-SnapD', 'github.com/Tuhin-SnapD'), null, 0);
+        break;
+
+      case 'email':
+        say(link('mailto:tuhinchakrabarty14@gmail.com', 'tuhinchakrabarty14@gmail.com'), null, 0);
+        break;
+
+      case 'theme':
+        if (!arg) { say('themes: ' + THEMES.join(', '), null, 0); break; }
+        if (!setTheme(arg)) { say('no theme called "' + esc(arg) + '". try: blue, amber, mint, mono', 'err'); break; }
+        say('theme set to ' + arg, 'ok', 0);
+        break;
+
+      case 'clear':
+        log.innerHTML = '';
+        say('log cleared. this is still the same session.', 'dim', 0);
+        break;
+
+      case 'whoami':
+        say('guest — reading a public console. no account, no cookies, nothing stored but your theme.', null, 0);
+        break;
+
+      case 'date':
+        say(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kolkata' }) + ' IST', null, 0);
+        break;
+
+      case 'uptime':
+        say('this page: ' + uptimeText() + '. the engineer: about four years in production.', null, 0);
+        break;
+
+      case 'sudo':
+        say('guest is not in the sudoers file. this incident has not been reported.', 'warn', 0);
+        break;
+
+      case 'exit': case 'quit':
+        say('there is no exit. try contact instead.', 'warn', 0);
+        break;
+
+      default:
+        say('command not found: ' + esc(c) + '. try help', 'err', 0);
+    }
+  }
+
+  function openTerm() {
+    document.body.classList.add('term-open');
+    document.getElementById('term').classList.add('open');
+  }
+  input.addEventListener('focus', openTerm);
+
+  form.addEventListener('submit', function (e) {
+    openTerm();
+    e.preventDefault();
+    var v = input.value;
+    input.value = '';
+    if (v.trim()) { hist.push(v); histAt = hist.length; }
+    run(v);
+  });
+
+  var hist = [];
+  var histAt = 0;
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp') {
+      if (histAt > 0) { histAt--; input.value = hist[histAt] || ''; }
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      if (histAt < hist.length - 1) { histAt++; input.value = hist[histAt] || ''; }
+      else { histAt = hist.length; input.value = ''; }
+      e.preventDefault();
+    } else if (e.key === 'Tab') {
+      var v = input.value.trim().toLowerCase();
+      var names = Object.keys(NAMES);
+      var hit = names.filter(function (n) { return n.indexOf(v) === 0; })[0];
+      if (hit) { input.value = hit; e.preventDefault(); }
+    } else if (e.key === 'Escape') {
+      input.blur();
+    }
+  });
+
+  /* ---------------- clock + uptime ---------------- */
+  var t0 = Date.now();
+  var clock = document.getElementById('clock');
+  var upEl = document.getElementById('uptime');
+
+  function uptimeText() {
+    var s = Math.floor((Date.now() - t0) / 1000);
+    var h = String(Math.floor(s / 3600)).padStart(2, '0');
+    var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    var ss = String(s % 60).padStart(2, '0');
+    return h + ':' + m + ':' + ss;
+  }
+
+  function tick() {
+    try {
+      clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false }) + ' IST';
+    } catch (e) {
+      clock.textContent = new Date().toLocaleTimeString() + ' IST';
+    }
+    upEl.textContent = uptimeText();
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var map = { '1': 'about', '2': 'work', '3': 'projects', '4': 'oss', '5': 'contact' };
+    if (map[e.key]) { go(map[e.key], { focus: true }); e.preventDefault(); return; }
+    if (e.key === 't') {
+      var cur = root.getAttribute('data-theme') || 'blue';
+      setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]);
+      e.preventDefault();
+      return;
+    }
+    if (e.key === '/') { input.focus(); e.preventDefault(); return; }
+    if (e.key === '?') { input.focus(); input.value = 'help'; e.preventDefault(); }
+  });
+
+  /* ---------------- boot ---------------- */
+  var saved = null;
+  try { saved = localStorage.getItem('tuhin-os-theme'); } catch (e) {}
+  setTheme(THEMES.indexOf(saved) >= 0 ? saved : 'blue');
+
+  go(viewFromHash());
+
+  var boot = [
+    ['TUHIN_OS v1.0 — cold boot', 'dim', 0],
+    ['mounting /projects ............ 14 records', null, 90],
+    ['mounting /open-source ......... 3 merged upstream', null, 90],
+    ['link up. you are talking to a public console.', 'ok', 120],
+    ["type 'help' for commands, or use the bar at the bottom.", 'dim', 120]
+  ];
+  if (reduce.matches) {
+    boot.forEach(function (b) { addLine(esc(b[0]), b[1]); });
+  } else {
+    boot.forEach(function (b, i) {
+      setTimeout(function () { addLine(esc(b[0]), b[1]); }, 220 + i * 260);
+    });
+  }
+
+  window.__go = go;
+})();

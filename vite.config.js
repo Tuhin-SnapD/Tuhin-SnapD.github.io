@@ -1,16 +1,24 @@
 import { defineConfig } from 'vite';
 
-// This repository is a GitHub *user* site (Tuhin-SnapD.github.io), so it is
-// published at the domain root rather than under /Tuhin-SnapD.github.io/.
+// The repository now serves two things:
+//
+//   /        the console site, hand-written static files (index.html + assets/)
+//   /game/   the game "In Transit", built from game/ by this config
+//
+// Vite only builds the game. Its root is game/, so the game's entry HTML and
+// sources stay together, and base is /game/ so every emitted URL is correct
+// under the sub-path. public/ is copied into dist/ by the deploy workflow
+// rather than by Vite, because /preview/ must keep living at the site root.
 export default defineConfig({
-  base: '/',
+  root: 'game',
+  base: '/game/',
+  publicDir: false,
   build: {
-    outDir: 'dist',
+    outDir: '../dist/game',
+    emptyOutDir: true,
     assetsDir: 'assets',
     sourcemap: false,
     target: 'es2020',
-    // One small JS file and nothing else: the game has no dependencies, no
-    // images and no webfonts, so a slow connection downloads ~20 KB.
     assetsInlineLimit: 8192,
     cssCodeSplit: false,
     reportCompressedSize: true
