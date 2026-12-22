@@ -1,5 +1,14 @@
 [
   {
+    "repo": "goreleaser/goreleaser",
+    "label": "goreleaser",
+    "name": "GoReleaser",
+    "number": 7438,
+    "title": "fix(srpm): honor contents[].expand like nfpm does",
+    "merged_at": "2026-12-22T12:35:22Z",
+    "note": "srpm took the same `contents` type as nfpm, `expand` included, but never expanded the environment, so an entry with `expand: true` failed where the identical config worked for nfpm. It now expands source and destination the way nfpm does; the PR carries the test that reproduced it first."
+  },
+  {
     "repo": "encode/django-rest-framework",
     "label": "django-rest-framework",
     "name": "Django REST Framework",
