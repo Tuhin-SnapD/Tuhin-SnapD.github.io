@@ -544,6 +544,34 @@
   tick();
   setInterval(tick, 1000);
 
+  /* ---------------- total uptime ---------------- */
+  (function () {
+    var el = document.getElementById('up-v');
+    if (!el) return;
+    var BIRTH = Date.parse('2001-09-04T05:00:00+05:30');
+    var YEAR = 365.2425 * 86400000;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function draw() {
+      el.textContent = ((Date.now() - BIRTH) / YEAR).toFixed(10);
+    }
+    draw();
+    if (reduce) {
+      setInterval(function () {
+        if (!document.hidden) draw();
+      }, 1000);
+      return;
+    }
+    var last = 0;
+    function loop(t) {
+      if (t - last >= 40) {
+        last = t;
+        draw();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+
   /* ---------------- terminal resize (desktop only) ---------------- */
   var term = document.getElementById('term');
   var grip = document.getElementById('term-grip');
