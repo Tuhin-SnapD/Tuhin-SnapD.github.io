@@ -2,11 +2,11 @@
 
 Two things live in this repository, both served from GitHub Pages:
 
-| Path | What it is | How it is built |
-| --- | --- | --- |
-| `/` | A systems console: work, projects, open source and contact | `index.html` + `assets/`, hand-written, no build step |
-| `/game/` | **In Transit**, a three-minute game about eleven places | `game/`, built by Vite |
-| `/preview/` | An earlier build of the game, kept where it was | static, untouched |
+| Path        | What it is                                                 | How it is built                                       |
+| ----------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| `/`         | A systems console: work, projects, open source and contact | `index.html` + `assets/`, hand-written, no build step |
+| `/game/`    | **In Transit**, a three-minute game about eleven places    | `game/`, built by Vite                                |
+| `/preview/` | An earlier build of the game, kept where it was            | static, untouched                                     |
 
 ## The console (`/`)
 
@@ -72,8 +72,8 @@ Pages publishes the artifact from the most recent successful run, so there are
 two ways back and they differ in what they undo.
 
 **Undo the publish, keep the history.** Re-run an older successful deploy and
-Pages serves that artifact again: Actions -> *Deploy to GitHub Pages* -> the run
-you want -> *Re-run all jobs*. `main` is untouched, so the next push redeploys
+Pages serves that artifact again: Actions -> _Deploy to GitHub Pages_ -> the run
+you want -> _Re-run all jobs_. `main` is untouched, so the next push redeploys
 whatever is on `main` at that point. Good for a bad build, wrong for bad content.
 
 **Undo the content.** Revert the commit and let the pipeline run:

@@ -2,7 +2,7 @@
   "name": "tuhin-snapd-github-io",
   "version": "2.0.0",
   "private": true,
-  "description": "tuhin-snapd.github.io \u2014 the console site at / and the game In Transit at /game/",
+  "description": "tuhin-snapd.github.io — the console site at / and the game In Transit at /game/",
   "type": "module",
   "scripts": {
     "dev": "vite",

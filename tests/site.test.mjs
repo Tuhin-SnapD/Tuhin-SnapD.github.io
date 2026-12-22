@@ -51,8 +51,14 @@ test('structured data parses and carries a Person and a WebSite', () => {
   for (const key of ['name', 'jobTitle', 'worksFor', 'alumniOf', 'sameAs']) {
     assert.ok(person[key], `Person.${key}`);
   }
-  assert.ok(person.sameAs.some((u) => u.includes('github.com')), 'GitHub in sameAs');
-  assert.ok(person.sameAs.some((u) => u.includes('hackerrank.com')), 'HackerRank in sameAs');
+  assert.ok(
+    person.sameAs.some((u) => u.includes('github.com')),
+    'GitHub in sameAs'
+  );
+  assert.ok(
+    person.sameAs.some((u) => u.includes('hackerrank.com')),
+    'HackerRank in sameAs'
+  );
 });
 
 test('the terminal script parses and leaves no debug output', () => {

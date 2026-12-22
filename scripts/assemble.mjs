@@ -47,8 +47,15 @@ const size = async (p) => (await stat(dist + p)).size;
 const backdrops = (await readdir(dist + '/art')).length;
 
 console.log(
-  'assembled: / ' + (await size('/index.html')) + ' bytes, ' +
-  '/game/ ' + (await size('/game/index.html')) + ' bytes, ' +
-  '/preview/ ' + (await size('/preview/index.html')) + ' bytes, ' +
-  backdrops + ' backdrops'
+  'assembled: / ' +
+    (await size('/index.html')) +
+    ' bytes, ' +
+    '/game/ ' +
+    (await size('/game/index.html')) +
+    ' bytes, ' +
+    '/preview/ ' +
+    (await size('/preview/index.html')) +
+    ' bytes, ' +
+    backdrops +
+    ' backdrops'
 );

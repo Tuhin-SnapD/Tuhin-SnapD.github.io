@@ -22,7 +22,7 @@ export const VIEWS = [
     label: 'About',
     title: 'Tuhin Chakrabarty — Software Engineer 2 at PayU, Bengaluru',
     description:
-      'Software engineer in Bengaluru building payment and consent infrastructure in Python on Kubernetes and AWS. Projects, open source and work history.',
+      'Software engineer in Bengaluru building payment and consent infrastructure in Python on Kubernetes and AWS. Projects, open source and work history.'
   },
   {
     key: 'work',
@@ -30,7 +30,7 @@ export const VIEWS = [
     label: 'Work',
     title: 'Work — Tuhin Chakrabarty, PayU and Bank of America',
     description:
-      'Four years in fintech and capital markets: consent and credit infrastructure at PayU, trading-platform tooling at Bank of America, and a B.Tech from VIT Vellore.',
+      'Four years in fintech and capital markets: consent and credit infrastructure at PayU, trading-platform tooling at Bank of America, and a B.Tech from VIT Vellore.'
   },
   {
     key: 'projects',
@@ -38,7 +38,7 @@ export const VIEWS = [
     label: 'Projects',
     title: 'Projects — Tuhin Chakrabarty',
     description:
-      'Fourteen repositories in Python, Go, Rust and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.',
+      'Fourteen repositories in Python, Go, Rust and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
   },
   {
     key: 'oss',
@@ -46,7 +46,7 @@ export const VIEWS = [
     label: 'Open source',
     title: 'Open source — Tuhin Chakrabarty',
     description:
-      'Merged upstream in miniflux, Prefect and APScheduler, with the diffs: bug fixes and validation changes that shipped with a regression test.',
+      'Merged upstream in miniflux, Prefect and APScheduler, with the diffs: bug fixes and validation changes that shipped with a regression test.'
   },
   {
     key: 'contact',
@@ -54,8 +54,8 @@ export const VIEWS = [
     label: 'Contact',
     title: 'Contact — Tuhin Chakrabarty',
     description:
-      'Email, GitHub, LinkedIn, HackerRank, a one-page résumé and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.',
-  },
+      'Email, GitHub, LinkedIn, HackerRank, a one-page résumé and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.'
+  }
 ];
 
 const CRAWL = `<p class="crawl">Tuhin Chakrabarty is a software engineer in Bengaluru, India. He builds payment and consent infrastructure in Python, Go and C++ on Kubernetes and AWS, with OpenTelemetry, Prometheus and Grafana for observability, and writes developer tools in the open.</p>`;
@@ -71,8 +71,14 @@ function rewriteHead(html, view) {
     `<meta name="description" content="${escape(view.description)}" />`
   );
   out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);
-  out = out.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`);
-  out = out.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escape(view.title)}" />`);
+  out = out.replace(
+    /<meta property="og:url" content="[^"]*" \/>/,
+    `<meta property="og:url" content="${url}" />`
+  );
+  out = out.replace(
+    /<meta property="og:title" content="[^"]*" \/>/,
+    `<meta property="og:title" content="${escape(view.title)}" />`
+  );
   out = out.replace(
     /<meta property="og:description" content="[^"]*" \/>/,
     `<meta property="og:description" content="${escape(view.description)}" />`
@@ -80,7 +86,9 @@ function rewriteHead(html, view) {
   out = out.replace(/<meta name="twitter:title"[^>]*\/>\n?/, '');
   out = out.replace(
     /<meta name="twitter:image:alt"[^>]*\/>/,
-    (m) => m + `\n<meta name="twitter:title" content="${escape(view.title)}" />\n<meta name="twitter:description" content="${escape(view.description)}" />`
+    (m) =>
+      m +
+      `\n<meta name="twitter:title" content="${escape(view.title)}" />\n<meta name="twitter:description" content="${escape(view.description)}" />`
   );
   return out;
 }
@@ -90,7 +98,9 @@ function showOnly(html, key) {
   // every section: hidden unless it is this one
   out = out.replace(/<section class="view" id="view-([a-z]+)"([^>]*)>/g, (m, name, rest) => {
     const clean = rest.replace(/\s*hidden(="")?/, '');
-    return name === key ? `<section class="view" id="view-${name}"${clean}>` : `<section class="view" id="view-${name}"${clean} hidden>`;
+    return name === key
+      ? `<section class="view" id="view-${name}"${clean}>`
+      : `<section class="view" id="view-${name}"${clean} hidden>`;
   });
   // dock: mark the current one
   out = out.replace(/<a class="dock-btn([^"]*)" data-go="([a-z]+)"/g, (m, cls, name) => {
@@ -102,35 +112,40 @@ function showOnly(html, key) {
 }
 
 export async function buildPages() {
-const src = await readFile(root + 'index.html', 'utf8');
+  const src = await readFile(root + 'index.html', 'utf8');
 
-for (const view of VIEWS) {
-  let html = rewriteHead(src, view);
-  html = showOnly(html, view.key);
-  const dir = view.slug ? `${dist}/${view.slug}` : dist;
-  await mkdir(dir, { recursive: true });
-  await writeFile(`${dir}/index.html`, html);
-}
+  for (const view of VIEWS) {
+    let html = rewriteHead(src, view);
+    html = showOnly(html, view.key);
+    const dir = view.slug ? `${dist}/${view.slug}` : dist;
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}/index.html`, html);
+  }
 
-// sitemap + robots
-const urls = VIEWS.map(
-  (v) => `  <url>\n    <loc>${SITE}${v.slug ? '/' + v.slug + '/' : '/'}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${v.slug ? '0.7' : '1.0'}</priority>\n  </url>`
-).join('\n');
+  // sitemap + robots
+  const urls = VIEWS.map(
+    (v) =>
+      `  <url>\n    <loc>${SITE}${v.slug ? '/' + v.slug + '/' : '/'}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${v.slug ? '0.7' : '1.0'}</priority>\n  </url>`
+  ).join('\n');
 
-await writeFile(
-  dist + '/sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
-);
+  await writeFile(
+    dist + '/sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
 
-await writeFile(
-  dist + '/robots.txt',
-  `User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /game/\n\nSitemap: ${SITE}/sitemap.xml\n`
-);
+  await writeFile(
+    dist + '/robots.txt',
+    `User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /game/\n\nSitemap: ${SITE}/sitemap.xml\n`
+  );
 
-// 404 for GitHub Pages: any unknown path gets this instead of their bare page
-await writeFile(dist + '/404.html', await readFile(root + 'scripts/404.html', 'utf8'));
+  // 404 for GitHub Pages: any unknown path gets this instead of their bare page
+  await writeFile(dist + '/404.html', await readFile(root + 'scripts/404.html', 'utf8'));
 
-console.log('pages: ' + VIEWS.map((v) => (v.slug ? '/' + v.slug + '/' : '/')).join(' ') + ', 404.html, sitemap.xml, robots.txt');
+  console.log(
+    'pages: ' +
+      VIEWS.map((v) => (v.slug ? '/' + v.slug + '/' : '/')).join(' ') +
+      ', 404.html, sitemap.xml, robots.txt'
+  );
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
