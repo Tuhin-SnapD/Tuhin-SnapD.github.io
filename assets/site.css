@@ -146,7 +146,7 @@ kbd{font:inherit; border:1px solid var(--line2); padding:1px 4px; color:var(--mu
 .idcard img{
   width:100%; height:auto; aspect-ratio:1/1; object-fit:cover;
   border-bottom:2px solid var(--line2); filter:saturate(.95);
-  image-rendering:pixelated; image-rendering:crisp-edges;
+  image-rendering:crisp-edges; image-rendering:pixelated;
 }
 .idcard figcaption{padding:10px 11px 11px}
 .kv-sm{font-size:10px; margin:0}
@@ -257,14 +257,23 @@ body.term-open .view-wrap{padding-bottom:calc(var(--term-pad, calc(var(--term-h,
 .term::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
 .term-grip{
-  flex:0 0 12px; height:12px; position:relative; z-index:1; cursor:ns-resize; touch-action:none;
-  display:flex; align-items:center; justify-content:center; background:transparent;
+  flex:0 0 15px; height:15px; position:relative; z-index:1; cursor:ns-resize; touch-action:none;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg, rgba(148,170,220,.11), rgba(148,170,220,.02));
+  border-bottom:1px solid rgba(148,170,220,.10);
 }
 .term-grip::before{
-  content:""; width:52px; height:4px; border-radius:2px; background:rgba(148,170,220,.46);
+  content:""; width:76px; height:5px; border-radius:3px; background:rgba(148,170,220,.62);
   transition:background .12s ease, width .12s ease;
 }
-.term-grip:hover::before, .term-grip:focus-visible::before{background:var(--acc); width:68px}
+.term-grip::after{
+  content:"DRAG TO RESIZE"; position:absolute; left:50%; top:-23px; transform:translateX(-50%);
+  font:9px/1 var(--mono); letter-spacing:.16em; color:#04060e; background:var(--acc);
+  padding:5px 8px; white-space:nowrap; opacity:0; pointer-events:none;
+  transition:opacity .12s ease;
+}
+.term-grip:hover::before, .term-grip:focus-visible::before{background:var(--acc); width:104px}
+.term-grip:hover::after, .term-grip:focus-visible::after{opacity:1}
 .term-grip:focus-visible{outline:2px solid var(--acc-lt); outline-offset:-3px}
 body.resizing, body.resizing *{cursor:ns-resize !important; user-select:none}
 body.resizing .term{transition:none}

@@ -19,7 +19,7 @@ theme and your terminal height, in `localStorage`.
 index.html          markup for all five views (works with JavaScript off)
 assets/site.css     all styling, ~21 KB
 assets/site.js      routing, terminal, clock, themes, resizing, ~16 KB
-assets/tuhin-*.webp the portrait, pixel-art built from the 771x963 original
+assets/tuhin.webp   the portrait, 320x320 pixel-art illustration, 18 KB
 assets/og.png       the 1200x630 link preview, drawn by scripts/og.html
 assets/icon.svg     favicon; assets/icon-180.png is the iOS touch icon
 ```
@@ -27,26 +27,10 @@ assets/icon.svg     favicon; assets/icon-180.png is the iOS touch icon
 About 20 KB of markup, CSS and script over the wire, gzipped, plus one portrait
 file (9-27 KB, chosen by `srcset` from the screen).
 
-The portrait is a 72x72 pixel grid scaled up by whole numbers with
-nearest-neighbour only (`image-rendering: pixelated`), so it stays sharp on a
-retina phone instead of being blurred by the browser. `srcset` offers 216, 288,
-432, 576 and 864 px; the page never upscales the image itself. To rebuild it
-from a new photograph, the recipe is in the comment at the top of
-`scripts/og.html`.
-
-**Terminal commands:** `help`, `about`, `work`, `projects`, `oss`, `contact`,
-`ls`, `open <slug>`, `resume`, `game`, `theme <blue|amber|mint|mono>`,
-`clear`, `whoami`, `date`, `uptime`. `Tab` completes a view name, `↑` repeats
-the last command.
-
-**Keyboard:** `1`–`5` views, `t` cycles the theme, `/` focuses the terminal,
-`?` opens help.
-
-**Resizing the terminal:** drag the top edge, or focus the handle and use
-`↑`/`↓` (24 px), `Shift`+arrows (96 px), `PgUp`/`PgDn` (120 px), `Home`/`End`
-(half the window / the resting height). Double-click the handle to reset. It is
-clamped between 96 px and half the viewport and remembered in `localStorage`.
-On a phone the terminal is the bar that opens on focus; the handle is hidden.
+The portrait is the 320x320 pixel-art illustration shown at 246px on desktop
+and 168px on a phone, never enlarged, with `image-rendering: pixelated` so any
+scaling is nearest-neighbour and the blocks stay square. It is the only copy of
+the illustration that exists; there is no larger original to build from.
 
 ## The game (`/game/`)
 

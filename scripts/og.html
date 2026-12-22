@@ -7,18 +7,10 @@
   google-chrome --headless --screenshot=og.png --window-size=1200,630 og.html)
   and save the result as assets/og.png.
 
-  The portrait is cut from public/images/tuhin.jpg in the Portfolio repository
-  (771x963), not from the old 320px avatar:
-
-    crop      (60, 120) to (700, 760)   -> 640x640, head and shoulders
-    resize    to 72x72 with a box filter (area average)
-    grade     saturation 0.9, contrast 1.08
-    palette   quantise to 48 colours, no dithering
-    vignette  soft ellipse, 38% towards #060916 at the edges
-    export    nearest-neighbour up to 216, 288, 432, 576 and 864 px as WebP
-
-  Whole-number upscales only, and the page renders them with
-  image-rendering: pixelated, so the blocks stay square on any display.
+  The portrait in the card is the 320x320 pixel-art illustration at
+  assets/tuhin.webp, drawn at 252px with image-rendering: pixelated so the
+  blocks stay square. It is the only copy that exists; there is no larger
+  original of the illustration, and upscaling it would only soften it.
 -->
 
 <html lang="en">
@@ -50,7 +42,7 @@
   .led{display:inline-block;width:7px;height:7px;background:#3b82f6;box-shadow:0 0 10px #3b82f6;margin-right:10px}
   .body{flex:1;display:flex;align-items:center;gap:38px;padding:28px 40px 26px}
   .portrait{width:252px;height:252px;border:2px solid rgba(148,170,220,.34);box-shadow:8px 8px 0 rgba(0,0,0,.5);position:relative;flex:0 0 auto;overflow:hidden}
-  .portrait img{width:100%;height:100%;display:block;image-rendering:auto}
+  .portrait img{width:100%;height:100%;display:block;image-rendering:pixelated}
   .portrait::after{content:"ID";position:absolute;top:0;right:0;background:#3b82f6;color:#04060e;font-size:11px;font-weight:700;letter-spacing:.16em;padding:5px 8px}
   .text{min-width:0}
   .prompt{color:#3b82f6;font-size:20px;letter-spacing:.02em}
@@ -69,7 +61,7 @@
   <div class="frame">
     <div class="bar"><span><i class="led"></i>TUHIN_OS <b>v1.0</b> // USER: GUEST</span><span>NODE: BENGALURU_IN</span></div>
     <div class="body">
-      <div class="portrait"><img src="../assets/tuhin-576.webp" alt="" /></div>
+      <div class="portrait"><img src="../assets/tuhin.webp" alt="" /></div>
       <div class="text">
         <div class="prompt">&gt;_ tuhin chakrabarty</div>
         <div class="name">Payment backends where<br />being correct beats<br />being clever.</div>

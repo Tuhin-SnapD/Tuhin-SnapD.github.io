@@ -242,9 +242,17 @@
     }
   }
 
+  var gripTip = false;
+  try { gripTip = localStorage.getItem('tuhin-os-grip-tip') === '1'; } catch (e) {}
   function openTerm() {
+    var first = !document.body.classList.contains('term-open');
     document.body.classList.add('term-open');
     document.getElementById('term').classList.add('open');
+    if (first && !gripTip && window.innerWidth > 860) {
+      gripTip = true;
+      try { localStorage.setItem('tuhin-os-grip-tip', '1'); } catch (e) {}
+      say('tip: drag the top edge of this panel to make it taller, or focus the handle and press Home/End.', 'dim', 0);
+    }
   }
   input.addEventListener('focus', openTerm);
 
