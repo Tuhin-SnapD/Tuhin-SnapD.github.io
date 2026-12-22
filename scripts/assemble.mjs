@@ -10,6 +10,7 @@
 // produces the same tree locally as Pages publishes.
 import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { loadUpstream, applyUpstream, applyUpstreamToScript } from './upstream.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const dist = root + 'dist';
@@ -45,6 +46,15 @@ if (!existsSync(dist + '/game/index.html')) {
 
 const size = async (p) => (await stat(dist + p)).size;
 const backdrops = (await readdir(dist + '/art')).length;
+
+// The upstream list is the single source for the open-source view, its count
+// and the terminal's boot line, so it is applied to the copied tree here.
+const upstream = await loadUpstream();
+await writeFile(dist + '/index.html', applyUpstream(await readFile(dist + '/index.html', 'utf8'), upstream));
+await writeFile(
+  dist + '/assets/site.js',
+  applyUpstreamToScript(await readFile(dist + '/assets/site.js', 'utf8'), upstream)
+);
 
 console.log(
   'assembled: / ' +
