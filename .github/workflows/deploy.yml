@@ -3,7 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [ main ]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,39 +22,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
+      
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '18'
           cache: 'npm'
-
+      
       - name: Install dependencies
         run: npm install
-
-      - name: Build the game
+      
+      - name: Build
         run: npm run build
-
-      - name: Assemble the site
-        run: |
-          set -euo pipefail
-          test -f dist/game/index.html
-          cp index.html dist/index.html
-          cp -r assets dist/assets
-          cp -r public/art dist/art
-          cp -r public/preview dist/preview
-          cp public/favicon.svg dist/favicon.svg
-          printf 'console %s bytes\ngame    %s bytes\n' \
-            "$(wc -c < dist/index.html)" "$(wc -c < dist/game/index.html)"
-
+      
       - name: Setup Pages
         uses: actions/configure-pages@v4
-
+      
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: './dist'
-
+      
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

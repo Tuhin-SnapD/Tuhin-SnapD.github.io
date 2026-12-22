@@ -1,12 +1,12 @@
 {
-  "name": "packet-run",
+  "name": "tuhin-snapd-github-io",
   "version": "2.0.0",
   "private": true,
-  "description": "Packet Run - a small browser game: you are a request moving through a distributed system.",
+  "description": "tuhin-snapd.github.io \u2014 the console site at / and the game In Transit at /game/",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/assemble.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {
