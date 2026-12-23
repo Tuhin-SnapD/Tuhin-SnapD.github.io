@@ -31,6 +31,8 @@
   --top: 34px;
   --tick: 26px;
   --term: 96px;
+  /* the terminal must be opaque: it sits over scrolling content */
+  --term-bg: #070a18;
 }
 [data-theme='amber'] {
   --acc: #f5b544;
@@ -56,6 +58,7 @@
   --panel: #f7f9fc;
   --panel2: #eaeef6;
   --bg-solid: #e4e8f0;
+  --term-bg: #e4e8f0;
   --edge: #c3cbdc;
   --line-rgb: 26, 40, 74;
   --surf-rgb: 255, 255, 255;
@@ -1145,7 +1148,7 @@ a.sector:focus-visible::after {
   bottom: var(--dock);
   height: var(--term-h, var(--term));
   z-index: 4;
-  background: var(--bg-solid);
+  background: var(--term-bg);
   border-top: 2px solid var(--line2);
   display: flex;
   flex-direction: column;
@@ -1233,7 +1236,7 @@ body.resizing .term-grip::before {
 
 .term-log {
   flex: 1 1 auto;
-  background: var(--bg-solid);
+  background: var(--term-bg);
   overflow-y: auto;
   padding: 7px 14px 2px;
   font-size: 11.5px;
@@ -1428,6 +1431,7 @@ body.resizing .term-grip::before {
   }
   .idcard {
     max-width: 172px;
+    margin-inline: auto;
   }
   .topbar .tb-more {
     display: none;
@@ -1452,15 +1456,18 @@ body.resizing .term-grip::before {
     display: none;
   }
   .term:focus-within {
-    height: 180px;
+    height: 200px;
   }
   .term:focus-within .term-log {
     display: block;
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     border-bottom: 1px solid var(--line);
     padding-top: 8px;
+    padding-bottom: 8px;
   }
   body.term-open .view-wrap {
     padding-bottom: calc(var(--term) + var(--dock) + 18px);
@@ -1468,10 +1475,17 @@ body.resizing .term-grip::before {
   .term-in {
     height: 44px;
     padding: 0 12px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .ps1 {
+    flex: 0 0 auto;
   }
   #cmd {
     height: 44px;
     font-size: 12px;
+    min-width: 0;
+    text-overflow: ellipsis;
   }
   .dock {
     padding: 0 6px;
@@ -1556,6 +1570,13 @@ body.resizing .term-grip::before {
   }
   .topbar {
     letter-spacing: 0.1em;
+  }
+  /* keep the prompt on one line on narrow phones */
+  .ps1 {
+    font-size: 10.5px;
+  }
+  #cmd {
+    font-size: 11px;
   }
 }
 
