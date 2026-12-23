@@ -24,7 +24,12 @@ export async function loadUpstream() {
   const raw = JSON.parse(await readFile(root + 'data/upstream.json', 'utf8'));
   return raw
     .slice()
-    .sort((a, b) => Date.parse(b.merged_at) - Date.parse(a.merged_at))
+    .sort((a, b) => {
+      const ra = a.rank || Infinity;
+      const rb = b.rank || Infinity;
+      if (ra !== rb) return ra - rb;
+      return Date.parse(b.merged_at) - Date.parse(a.merged_at);
+    })
     .map((pr) => {
       // The day the merge landed in Bengaluru, which is the timezone the rest
       // of the site is written in. Shifting the instant and reading it back in
@@ -40,6 +45,8 @@ export async function loadUpstream() {
 
 export function renderRows(entries) {
   return entries
+    .filter((pr) => pr.rank)
+    .sort((a, b) => a.rank - b.rank)
     .map(
       (pr) => `              <li>
                 <div class="pr-h">
@@ -47,7 +54,7 @@ export function renderRows(entries) {
                   ><span>MERGED ${pr.day}</span>
                 </div>
                 <p class="pr-t">${clean(pr.title)}</p>
-                <p>${clean(pr.note)}</p>
+                <p>${clean(pr.writeup)}</p>
               </li>`
     )
     .join('\n');
