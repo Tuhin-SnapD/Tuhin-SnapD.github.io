@@ -419,6 +419,9 @@ kbd {
   height: 100%;
   overflow-y: auto;
   padding: 20px 22px calc(var(--term-pad, calc(var(--term-h, var(--term)) + 32px)) + var(--dock));
+  /* An anchor jump or a keyboard scroll should not park its target under the
+     fixed terminal either. */
+  scroll-padding-bottom: calc(var(--term-pad, calc(var(--term-h, var(--term)) + 32px)) + var(--dock));
   scrollbar-width: thin;
 }
 .main::after {

@@ -1,56 +1,112 @@
 [
   {
-    "repo": "PrefectHQ/prefect",
-    "label": "prefect",
-    "name": "Prefect",
-    "number": 24549,
-    "title": "docs: point the eight broken in-page links at headings that exist",
-    "merged_at": "2026-12-22T14:32:15Z",
-    "note": "`npx mint broken-links --check-anchors` reported eight links whose anchor does not exist on the target page, each pointing at a heading that had since been renamed. All eight now point at headings that exist, across six files."
-  },
-  {
-    "repo": "goreleaser/goreleaser",
-    "label": "goreleaser",
-    "name": "GoReleaser",
-    "number": 7438,
-    "title": "fix(srpm): honor contents[].expand like nfpm does",
-    "merged_at": "2026-12-22T12:35:22Z",
-    "note": "srpm took the same `contents` type as nfpm, `expand` included, but never expanded the environment, so an entry with `expand: true` failed where the identical config worked for nfpm. It now expands source and destination the way nfpm does; the PR carries the test that reproduced it first."
-  },
-  {
-    "repo": "encode/django-rest-framework",
-    "label": "django-rest-framework",
-    "name": "Django REST Framework",
-    "number": 10168,
-    "title": "Document the `DEFAULT_FILTER_BACKENDS` default and drop the unsupported `None`",
-    "merged_at": "2026-12-22T10:47:52Z",
-    "note": "The settings page said `DEFAULT_FILTER_BACKENDS = None` disables filtering. It raises a TypeError instead. The section now documents the empty-list default and drops the `None` claim. Docs only, one file."
-  },
-  {
+    "rank": 1,
     "repo": "miniflux/v2",
     "label": "miniflux/v2",
     "name": "miniflux",
     "number": 4799,
     "title": "fix(oauth2): return to the requested page after an OAuth2 login",
     "merged_at": "2026-12-22T04:08:30Z",
-    "note": "The OAuth2 login redirect dropped the page the user asked for. It now returns there."
+    "writeup": "The OAuth2 login redirect dropped the page the user asked for. It now returns there."
   },
   {
-    "repo": "PrefectHQ/prefect",
-    "label": "prefect",
-    "name": "Prefect",
-    "number": 24508,
-    "title": "Fix two broken in-page anchors in the v3 docs",
-    "merged_at": "2026-12-21T17:05:13Z",
-    "note": "Two documentation anchors pointed at headings that had been renamed; both now resolve."
+    "rank": 2,
+    "repo": "kubernetes-client/python",
+    "label": "kubernetes-client/python",
+    "name": "Kubernetes Python client",
+    "number": 2859,
+    "title": "Round sub-microsecond durations to the nearest microsecond",
+    "merged_at": "2026-12-22T23:12:01Z",
+    "writeup": "Sub-microsecond durations were truncated, so a Go duration string lost precision the value could not hold. They now round to the nearest microsecond, and a non-zero duration never rounds down to zero."
   },
   {
+    "rank": 3,
+    "repo": "optiland/optiland",
+    "label": "optiland",
+    "name": "Optiland",
+    "number": 1415,
+    "title": "fix(optimization): refresh derived semi-apertures in edge limits after an aperture change",
+    "merged_at": "2026-12-22T17:13:55Z",
+    "writeup": "After an aperture change the edge-thickness limits kept measuring the old, narrower beam, so a lens could pass a minimum it no longer met. Derived semi-apertures now refresh; one set by hand is left alone."
+  },
+  {
+    "rank": 4,
+    "repo": "posit-dev/pointblank",
+    "label": "pointblank",
+    "name": "pointblank",
+    "number": 741,
+    "title": "Generate IBANs from the SWIFT registry BBAN layout",
+    "merged_at": "2026-12-22T23:29:33Z",
+    "writeup": "iban() built every BBAN out of digits from a hand-maintained length table, so 25 of 100 supported countries produced an IBAN the library's own check rejected. It now generates from each country's SWIFT registry layout."
+  },
+  {
+    "rank": 5,
+    "repo": "posit-dev/pointblank",
+    "label": "pointblank",
+    "name": "pointblank",
+    "number": 732,
+    "title": "Check the country in the iban spec for all registry countries",
+    "merged_at": "2026-12-22T22:09:20Z",
+    "writeup": "The country was only checked for codes that had an entry in iban_patterns, so any IBAN with valid check digits passed whatever country it belonged to. The other 38 registry countries are in the table now."
+  },
+  {
+    "rank": 6,
+    "repo": "kubernetes-client/python",
+    "label": "kubernetes-client/python",
+    "name": "Kubernetes Python client",
+    "number": 2862,
+    "title": "Treat an explicit empty yaml_objects list as provided in create_from_yaml",
+    "merged_at": "2026-12-22T17:58:02Z",
+    "writeup": "create_from_yaml treated an explicitly passed empty yaml_objects list as missing and raised ValueError. An empty list is now treated as supplied."
+  },
+  {
+    "rank": 7,
+    "repo": "goreleaser/goreleaser",
+    "label": "goreleaser",
+    "name": "GoReleaser",
+    "number": 7438,
+    "title": "fix(srpm): honor contents[].expand like nfpm does",
+    "merged_at": "2026-12-22T12:35:22Z",
+    "writeup": "srpm took the same contents type as nfpm, expand included, but never expanded the environment, so an entry with expand: true failed where the identical config worked for nfpm. It now expands source and destination the way nfpm does; the PR carries the test that reproduced it first."
+  },
+  {
+    "rank": 8,
     "repo": "agronholm/apscheduler",
     "label": "apscheduler",
     "name": "APScheduler",
     "number": 1262,
     "title": "Reject a negative interval in IntervalTrigger",
     "merged_at": "2026-12-20T23:32:50Z",
-    "note": "A negative interval blocked unrelated jobs in the scheduler. The trigger now validates its interval and fails loudly; merged into 3.x after 412 passing tests."
+    "writeup": "A negative interval blocked unrelated jobs in the scheduler. The trigger now validates its interval and fails loudly; merged into 3.x after 412 passing tests."
+  },
+  {
+    "rank": null,
+    "repo": "PrefectHQ/prefect",
+    "label": "prefect",
+    "name": "Prefect",
+    "number": 24508,
+    "title": "Fix two broken in-page anchors in the v3 docs",
+    "merged_at": "2026-12-21T17:05:13Z",
+    "writeup": "Two documentation anchors pointed at headings that had been renamed; both now resolve."
+  },
+  {
+    "rank": null,
+    "repo": "encode/django-rest-framework",
+    "label": "django-rest-framework",
+    "name": "Django REST Framework",
+    "number": 10168,
+    "title": "Document the `DEFAULT_FILTER_BACKENDS` default and drop the unsupported `None`",
+    "merged_at": "2026-12-22T10:47:52Z",
+    "writeup": "The settings page said DEFAULT_FILTER_BACKENDS = None disables filtering. It raises a TypeError instead. The section now documents the empty-list default and drops the None claim. Docs only, one file."
+  },
+  {
+    "rank": null,
+    "repo": "PrefectHQ/prefect",
+    "label": "prefect",
+    "name": "Prefect",
+    "number": 24549,
+    "title": "docs: point the eight broken in-page links at headings that exist",
+    "merged_at": "2026-12-22T14:32:15Z",
+    "writeup": "npx mint broken-links --check-anchors reported eight links whose anchor does not exist on the target page, each pointing at a heading that had since been renamed. All eight now point at headings that exist, across six files."
   }
 ]
