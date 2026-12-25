@@ -46,7 +46,7 @@ export const VIEWS = [
     label: 'Open source',
     title: 'Open source — Tuhin Chakrabarty',
     description:
-      'Merged upstream in miniflux, Prefect and APScheduler, with the diffs: bug fixes and validation changes that shipped with a regression test.'
+      'Merged upstream in the Kubernetes Python client, APScheduler, pointblank, miniflux and GoReleaser: what each merged change fixes.'
   },
   {
     key: 'contact',
