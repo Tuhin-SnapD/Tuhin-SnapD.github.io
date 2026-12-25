@@ -1,112 +1,232 @@
 [
   {
     "rank": 1,
-    "repo": "miniflux/v2",
-    "label": "miniflux/v2",
-    "name": "miniflux",
-    "number": 4799,
-    "title": "fix(oauth2): return to the requested page after an OAuth2 login",
-    "merged_at": "2026-12-22T04:08:30Z",
-    "writeup": "The OAuth2 login redirect dropped the page the user asked for. It now returns there."
+    "repo": "kubernetes-client/python",
+    "name": "Kubernetes Python client",
+    "headline": "Six fixes in the generated client",
+    "writeup": "format_quantity() refuses NaN and Infinity instead of emitting a value the server rejects and parse_quantity() cannot read back; parse_quantity() refuses an uppercase K suffix and rounds finer than a nano unit the way the API server does; a kubeconfig tokenFile loses its trailing newline, which used to make urllib3 reject every request; Watch.stream() reconnects when timeout_seconds=0 and the stream closes; an explicitly passed empty yaml_objects list is treated as supplied.",
+    "prs": [
+      {
+        "number": 2859,
+        "merged_at": "2026-12-22T23:12:01Z"
+      },
+      {
+        "number": 2862,
+        "merged_at": "2026-12-22T17:58:02Z"
+      },
+      {
+        "number": 2868,
+        "merged_at": "2026-12-23T18:12:05Z"
+      },
+      {
+        "number": 2869,
+        "merged_at": "2026-12-23T17:52:05Z"
+      },
+      {
+        "number": 2871,
+        "merged_at": "2026-12-23T17:18:04Z"
+      },
+      {
+        "number": 2876,
+        "merged_at": "2026-12-24T17:00:13Z"
+      }
+    ],
+    "count": 6
   },
   {
     "rank": 2,
-    "repo": "kubernetes-client/python",
-    "label": "kubernetes-client/python",
-    "name": "Kubernetes Python client",
-    "number": 2859,
-    "title": "Round sub-microsecond durations to the nearest microsecond",
-    "merged_at": "2026-12-22T23:12:01Z",
-    "writeup": "Sub-microsecond durations were truncated, so a Go duration string lost precision the value could not hold. They now round to the nearest microsecond, and a non-zero duration never rounds down to zero."
+    "repo": "agronholm/apscheduler",
+    "name": "APScheduler",
+    "headline": "A negative interval no longer stops every job",
+    "writeup": "IntervalTrigger validates its interval. A negative one was accepted and stored, its next run time was always in the past, and the scheduler stopped running every job it held without logging anything that pointed at the number.",
+    "prs": [
+      {
+        "number": 1262,
+        "merged_at": "2026-12-20T23:32:50Z"
+      }
+    ],
+    "count": 1
   },
   {
     "rank": 3,
-    "repo": "optiland/optiland",
-    "label": "optiland",
-    "name": "Optiland",
-    "number": 1415,
-    "title": "fix(optimization): refresh derived semi-apertures in edge limits after an aperture change",
-    "merged_at": "2026-12-22T17:13:55Z",
-    "writeup": "After an aperture change the edge-thickness limits kept measuring the old, narrower beam, so a lens could pass a minimum it no longer met. Derived semi-apertures now refresh; one set by hand is left alone."
+    "repo": "posit-dev/pointblank",
+    "name": "pointblank",
+    "headline": "Five fixes in the validation engine",
+    "writeup": "Trailing-newline values now fail on pandas and Polars alike, because Python's $ matched before a final newline and the Rust engine's did not; an all-null object column is counted as nulls instead of skipped as a string; an object date column records an eval_error instead of killing the interrogation; iban() generates from each country's SWIFT registry layout; and the IBAN spec checks all 89 registry countries.",
+    "prs": [
+      {
+        "number": 741,
+        "merged_at": "2026-12-22T23:29:33Z"
+      },
+      {
+        "number": 732,
+        "merged_at": "2026-12-22T22:09:20Z"
+      },
+      {
+        "number": 749,
+        "merged_at": "2026-12-23T22:06:53Z"
+      },
+      {
+        "number": 746,
+        "merged_at": "2026-12-23T23:36:44Z"
+      },
+      {
+        "number": 769,
+        "merged_at": "2026-12-25T04:37:36Z"
+      }
+    ],
+    "count": 5
   },
   {
     "rank": 4,
-    "repo": "posit-dev/pointblank",
-    "label": "pointblank",
-    "name": "pointblank",
-    "number": 741,
-    "title": "Generate IBANs from the SWIFT registry BBAN layout",
-    "merged_at": "2026-12-22T23:29:33Z",
-    "writeup": "iban() built every BBAN out of digits from a hand-maintained length table, so 25 of 100 supported countries produced an IBAN the library's own check rejected. It now generates from each country's SWIFT registry layout."
+    "repo": "miniflux/v2",
+    "name": "miniflux",
+    "headline": "OAuth2 login returns to the requested page",
+    "writeup": "The redirect URL is stored in the web session next to the state and code verifier, read back before the flow is cleared, and checked with urllib.IsRelativePath at both ends, so the login lands where the reader asked and a crafted value cannot become an open redirect.",
+    "prs": [
+      {
+        "number": 4799,
+        "merged_at": "2026-12-22T04:08:30Z"
+      }
+    ],
+    "count": 1
   },
   {
     "rank": 5,
-    "repo": "posit-dev/pointblank",
-    "label": "pointblank",
-    "name": "pointblank",
-    "number": 732,
-    "title": "Check the country in the iban spec for all registry countries",
-    "merged_at": "2026-12-22T22:09:20Z",
-    "writeup": "The country was only checked for codes that had an entry in iban_patterns, so any IBAN with valid check digits passed whatever country it belonged to. The other 38 registry countries are in the table now."
+    "repo": "goreleaser/goreleaser",
+    "name": "GoReleaser",
+    "headline": "Two fixes in package building and changelogs",
+    "writeup": "srpm expands contents[].expand the way nfpm does, so a source or destination written with an environment variable works in both package formats; and with changelog.use: gitea the author comes from the commit rather than from an account that has no display name by default and hides its email.",
+    "prs": [
+      {
+        "number": 7438,
+        "merged_at": "2026-12-22T12:35:22Z"
+      },
+      {
+        "number": 7439,
+        "merged_at": "2026-12-23T17:11:25Z"
+      }
+    ],
+    "count": 2
   },
   {
     "rank": 6,
-    "repo": "kubernetes-client/python",
-    "label": "kubernetes-client/python",
-    "name": "Kubernetes Python client",
-    "number": 2862,
-    "title": "Treat an explicit empty yaml_objects list as provided in create_from_yaml",
-    "merged_at": "2026-12-22T17:58:02Z",
-    "writeup": "create_from_yaml treated an explicitly passed empty yaml_objects list as missing and raised ValueError. An empty list is now treated as supplied."
+    "repo": "pymodbus-dev/pymodbus",
+    "name": "pymodbus",
+    "headline": "FC8/04 Force Listen Only Mode, implemented",
+    "writeup": "getMCB() returned a new control block on every call and ignored device_id, so the listen-only flag, the counters and the event log never survived the request that wrote them; it now returns the block the device owns. The handler sends nothing while a device is silent, FC8/04 itself is executed and not answered, and FC8/01 restart communications brings the port back.",
+    "prs": [
+      {
+        "number": 3204,
+        "merged_at": "2026-12-24T12:41:00Z"
+      }
+    ],
+    "count": 1
   },
   {
     "rank": 7,
-    "repo": "goreleaser/goreleaser",
-    "label": "goreleaser",
-    "name": "GoReleaser",
-    "number": 7438,
-    "title": "fix(srpm): honor contents[].expand like nfpm does",
-    "merged_at": "2026-12-22T12:35:22Z",
-    "writeup": "srpm took the same contents type as nfpm, expand included, but never expanded the environment, so an entry with expand: true failed where the identical config worked for nfpm. It now expands source and destination the way nfpm does; the PR carries the test that reproduced it first."
+    "repo": "pypa/bandersnatch",
+    "name": "bandersnatch",
+    "headline": "Hash-pinned allowlists start, retention keeps the right page",
+    "writeup": "A hash-pinned requirements file now works as the allowlist: --hash options and continuation lines are stripped before Requirement parses the line, which used to raise InvalidRequirement and stop bandersnatch mirror before it synced anything. Retention sorts kept index pages by the timestamp in the name, so index_10_... no longer sorts ahead of index_9_... .",
+    "prs": [
+      {
+        "number": 2460,
+        "merged_at": "2026-12-23T03:37:14Z"
+      },
+      {
+        "number": 2462,
+        "merged_at": "2026-12-23T17:36:04Z"
+      }
+    ],
+    "count": 2
   },
   {
     "rank": 8,
-    "repo": "agronholm/apscheduler",
-    "label": "apscheduler",
-    "name": "APScheduler",
-    "number": 1262,
-    "title": "Reject a negative interval in IntervalTrigger",
-    "merged_at": "2026-12-20T23:32:50Z",
-    "writeup": "A negative interval blocked unrelated jobs in the scheduler. The trigger now validates its interval and fails loudly; merged into 3.x after 412 passing tests."
+    "repo": "cantools/cantools",
+    "name": "cantools",
+    "headline": "Case-colliding message names no longer break the generated C",
+    "writeup": "generate_c_source gave two messages whose names differ only in case the same snake name, so it emitted the same struct and the same pack, unpack, init and print functions twice and the generated C did not compile. The first keeps its name and later collisions take a numeric suffix.",
+    "prs": [
+      {
+        "number": 947,
+        "merged_at": "2026-12-23T09:00:57Z"
+      }
+    ],
+    "count": 1
   },
   {
     "rank": null,
-    "repo": "PrefectHQ/prefect",
-    "label": "prefect",
-    "name": "Prefect",
-    "number": 24508,
-    "title": "Fix two broken in-page anchors in the v3 docs",
-    "merged_at": "2026-12-21T17:05:13Z",
-    "writeup": "Two documentation anchors pointed at headings that had been renamed; both now resolve."
+    "repo": "django-commons/django-constance",
+    "name": "django-constance",
+    "headline": "remove_stale_keys no longer deletes other rows",
+    "writeup": "The current keys were built with CONSTANCE_DATABASE_PREFIX but the delete was never scoped with it, so a non-empty prefix removed every other row in the table. The queryset is scoped to the prefix now, with a test that keeps a foreign-prefix key.",
+    "prs": [
+      {
+        "number": 685,
+        "merged_at": "2026-12-23T19:34:55Z"
+      }
+    ],
+    "count": 1
   },
   {
     "rank": null,
-    "repo": "encode/django-rest-framework",
-    "label": "django-rest-framework",
-    "name": "Django REST Framework",
-    "number": 10168,
-    "title": "Document the `DEFAULT_FILTER_BACKENDS` default and drop the unsupported `None`",
-    "merged_at": "2026-12-22T10:47:52Z",
-    "writeup": "The settings page said DEFAULT_FILTER_BACKENDS = None disables filtering. It raises a TypeError instead. The section now documents the empty-list default and drops the None claim. Docs only, one file."
+    "repo": "rayforge-org/rayforge",
+    "name": "rayforge",
+    "headline": "The Mac delete key, and tool heads the MCP server can set",
+    "writeup": "Remove is bound to Delete and BackSpace both, since the key labelled delete on a Mac keyboard sends BackSpace. The laser, CNC and drag-knife head selectors accept the stored UID as well as the display name, which is what set_step and apply_recipe were failing on.",
+    "prs": [
+      {
+        "number": 1013,
+        "merged_at": "2026-12-23T21:49:45Z"
+      },
+      {
+        "number": 1015,
+        "merged_at": "2026-12-23T22:49:21Z"
+      }
+    ],
+    "count": 2
   },
   {
     "rank": null,
-    "repo": "PrefectHQ/prefect",
-    "label": "prefect",
-    "name": "Prefect",
-    "number": 24549,
-    "title": "docs: point the eight broken in-page links at headings that exist",
-    "merged_at": "2026-12-22T14:32:15Z",
-    "writeup": "npx mint broken-links --check-anchors reported eight links whose anchor does not exist on the target page, each pointing at a heading that had since been renamed. All eight now point at headings that exist, across six files."
+    "repo": "optiland/optiland",
+    "name": "Optiland",
+    "headline": "Derived semi-apertures refresh after an aperture change",
+    "writeup": "Derived semi-apertures recalculate when an aperture changes, and one a person set by hand is left alone, so edge-thickness limits measure the beam as it is now rather than the narrower one it used to be.",
+    "prs": [
+      {
+        "number": 1415,
+        "merged_at": "2026-12-22T17:13:55Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "wilsonrljr/sysidentpy",
+    "name": "sysidentpy",
+    "headline": "Repeated and non-positive lags are rejected",
+    "writeup": "Lags are validated where every lagged matrix is built: a repeated lag no longer puts the same column in the information matrix twice, and a negative or fractional lag raises the library's own ValueError instead of an IndexError or a TypeError.",
+    "prs": [
+      {
+        "number": 255,
+        "merged_at": "2026-12-23T14:56:06Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "lukaszliniewicz/Pandrator",
+    "name": "Pandrator",
+    "headline": "The speech-model catalogue carries the shutdown date",
+    "writeup": "The unversioned text-to-speech alias that OpenAI stops accepting requests for on 6 January 2027 now carries that date, and a test pins the row so one entry cannot drift from the ones it shares a row with.",
+    "prs": [
+      {
+        "number": 225,
+        "merged_at": "2026-12-22T17:20:49Z"
+      }
+    ],
+    "count": 1
   }
 ]
