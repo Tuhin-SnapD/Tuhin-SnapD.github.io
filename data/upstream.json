@@ -35,6 +35,20 @@
   },
   {
     "rank": 2,
+    "repo": "pandas-dev/pandas-stubs",
+    "name": "pandas-stubs",
+    "headline": "Series.to_numpy stops promising a type it cannot deliver",
+    "writeup": "The scalar overloads of Series.to_numpy() declared dtype loosely, so a call that passed a dtype matched one of them and the checker reported the element type of the series rather than of the array that comes back. They now take dtype: None, which sends the call to the overloads that describe the result.",
+    "prs": [
+      {
+        "number": 2209,
+        "merged_at": "2026-12-25T11:51:50Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": 3,
     "repo": "agronholm/apscheduler",
     "name": "APScheduler",
     "headline": "A negative interval no longer stops every job",
@@ -48,11 +62,11 @@
     "count": 1
   },
   {
-    "rank": 3,
+    "rank": 4,
     "repo": "posit-dev/pointblank",
     "name": "pointblank",
     "headline": "Five fixes in the validation engine",
-    "writeup": "Trailing-newline values now fail on pandas and Polars alike, because Python's $ matched before a final newline and the Rust engine's did not; an all-null object column is counted as nulls instead of skipped as a string; an object date column records an eval_error instead of killing the interrogation; iban() generates from each country's SWIFT registry layout; and the IBAN spec checks all 89 registry countries.",
+    "writeup": "Trailing-newline values now fail on pandas and Polars alike, because Python's $ matched before a final newline and the Rust engine's did not; an all-null object column is counted as nulls instead of skipped as a string; an object date column records an eval_error instead of killing the interrogation; iban() generates from each country's SWIFT registry layout; and the IBAN spec checks all 89 registry countries. The IPv4 spec pattern also stopped accepting an octet with a leading zero, which some resolvers read as octal: 010.010.010.010 passed as valid while meaning 8.8.8.8.",
     "prs": [
       {
         "number": 741,
@@ -73,12 +87,16 @@
       {
         "number": 769,
         "merged_at": "2026-12-25T04:37:36Z"
+      },
+      {
+        "number": 813,
+        "merged_at": "2026-12-25T19:24:08Z"
       }
     ],
-    "count": 5
+    "count": 6
   },
   {
-    "rank": 4,
+    "rank": 5,
     "repo": "miniflux/v2",
     "name": "miniflux",
     "headline": "OAuth2 login returns to the requested page",
@@ -92,7 +110,7 @@
     "count": 1
   },
   {
-    "rank": 5,
+    "rank": 6,
     "repo": "goreleaser/goreleaser",
     "name": "GoReleaser",
     "headline": "Two fixes in package building and changelogs",
@@ -110,7 +128,7 @@
     "count": 2
   },
   {
-    "rank": 6,
+    "rank": 7,
     "repo": "pymodbus-dev/pymodbus",
     "name": "pymodbus",
     "headline": "FC8/04 Force Listen Only Mode, implemented",
@@ -124,7 +142,7 @@
     "count": 1
   },
   {
-    "rank": 7,
+    "rank": 8,
     "repo": "pypa/bandersnatch",
     "name": "bandersnatch",
     "headline": "Hash-pinned allowlists start, retention keeps the right page",
@@ -142,7 +160,7 @@
     "count": 2
   },
   {
-    "rank": 8,
+    "rank": null,
     "repo": "cantools/cantools",
     "name": "cantools",
     "headline": "Case-colliding message names no longer break the generated C",
@@ -160,11 +178,29 @@
     "repo": "django-commons/django-constance",
     "name": "django-constance",
     "headline": "remove_stale_keys no longer deletes other rows",
-    "writeup": "The current keys were built with CONSTANCE_DATABASE_PREFIX but the delete was never scoped with it, so a non-empty prefix removed every other row in the table. The queryset is scoped to the prefix now, with a test that keeps a foreign-prefix key.",
+    "writeup": "The current keys were built with CONSTANCE_DATABASE_PREFIX but the delete was never scoped with it, so a non-empty prefix removed every other row in the table. The queryset is scoped to the prefix now, with a test that keeps a foreign-prefix key. dumps() also consults the codec registry before the JSON-native check now, so a codec registered for an IntEnum or StrEnum keeps the setting as the enum instead of flattening it to a plain int or str.",
     "prs": [
       {
         "number": 685,
         "merged_at": "2026-12-23T19:34:55Z"
+      },
+      {
+        "number": 691,
+        "merged_at": "2026-12-25T08:15:59Z"
+      }
+    ],
+    "count": 2
+  },
+  {
+    "rank": null,
+    "repo": "mampfes/hacs_waste_collection_schedule",
+    "name": "Waste Collection Schedule (ZVO)",
+    "headline": "A collection calendar that moved, read before it emptied",
+    "writeup": "The zvo_com source read a calendar endpoint the provider stops filling at the end of 2026. A new reader fetches the provider's current API and the source reads both, so the dates the old endpoint still covers are kept and the new year arrives.",
+    "prs": [
+      {
+        "number": 8668,
+        "merged_at": "2026-12-25T20:51:53Z"
       }
     ],
     "count": 1
