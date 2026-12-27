@@ -33,7 +33,7 @@
     ],
     projects: [
       'Projects \u2014 Tuhin Chakrabarty',
-      'Fourteen repositories in Python, Go, Rust and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
+      'Fourteen repositories in Python, Go and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
     ],
     oss: [
       'Open source \u2014 Tuhin Chakrabarty',
