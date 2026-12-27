@@ -41,7 +41,7 @@ export const VIEWS = [
     schema: 'CollectionPage',
     title: 'Projects — Tuhin Chakrabarty',
     description:
-      'Fourteen repositories in Python, Go and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
+      'Fourteen projects from his public repositories: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
   },
   {
     key: 'oss',
