@@ -34,6 +34,8 @@ const G = {
   fade: 0,
   autopilot: false,
   steered: false,
+  playT: 0,
+  steerT: -1,
   stamp: 0,
   lineT: 0,
   results: [],
@@ -55,7 +57,10 @@ G.steer = (dt, o) => {
   let target = null;
   if (input.targetX != null || input.axis()) {
     G.autopilot = false;
-    G.steered = true;
+    if (!G.steered) {
+      G.steered = true;
+      G.steerT = G.playT;
+    }
   }
   if (G.autopilot) target = G.autopilotTarget();
   else if (input.targetX != null) target = input.targetX + p.grab;
@@ -77,7 +82,11 @@ function paintHint() {
   // Stays up until the player actually steers something, instead of vanishing
   // after four seconds whether or not anyone worked out what to do. Called from
   // the frame loop, so it only touches the DOM when the answer changes.
-  const show = G.state === 'play' && !G.steered;
+  // Kept up until the player has steered, and for a few seconds after the
+  // first steering so a hover at the wrong moment cannot wipe it before it has
+  // been read. A pointer resting over the canvas counts as steering, which is
+  // why the grace period is needed at all.
+  const show = G.state === 'play' && (!G.steered || G.playT - G.steerT < 3.5);
   if (show === hintShown) return;
   hintShown = show;
   el.style.opacity = show ? '1' : '0';
@@ -261,6 +270,7 @@ function press() {
 function update(dt) {
   G.time += dt;
   if (G.state === 'play') {
+    G.playT += dt;
     G.chapter.update(dt);
     particles.update(dt);
     G.shake = Math.max(0, G.shake - dt * 3.4);
@@ -347,18 +357,27 @@ function drawStamps(ctx) {
     const a = clamp(Math.min(G.stamp / 0.3, (2.2 - G.stamp) / 0.7), 0, 1);
     const ch = CHAPTERS[G.index];
     ctx.globalAlpha = a;
+    // the wide stage puts this over a lit wall; a shadow keeps the word
+    // readable from the first frame without adding a panel behind it
+    const sy = view.h * 0.34;
     ctx.font = '700 30px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillStyle = '#f2f6ff';
     ctx.textAlign = 'center';
-    ctx.fillText(ch.name, w / 2, view.h * 0.34);
+    ctx.shadowColor = 'rgba(4,6,14,.92)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 2;
+    ctx.fillText(ch.name, w / 2, sy);
     const sub = [ch.year, ch.place].filter(Boolean).join('  \u00b7  ');
     if (sub)
-      label(ctx, sub, w / 2, view.h * 0.34 + 24, {
+      label(ctx, sub, w / 2, sy + 24, {
         size: 10,
-        color: 'rgba(190,205,230,.8)',
+        color: 'rgba(214,226,246,.94)',
         align: 'center',
         spacing: 2.6
       });
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
     ctx.textAlign = 'left';
     ctx.globalAlpha = 1;
   }

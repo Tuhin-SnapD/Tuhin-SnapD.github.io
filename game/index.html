@@ -106,6 +106,31 @@
         cursor: crosshair;
       }
 
+      /* ---------- UI layer ----------
+         The canvas scales its own coordinate space with the stage; this layer
+         keeps the DOM furniture (HUD, cards, instructions) in the same units by
+         scaling the whole layer instead of restyling every size. */
+      #ui {
+        position: absolute;
+        inset: 0;
+        transform: scale(var(--k, 1));
+        transform-origin: top left;
+        width: calc(100% / var(--k, 1));
+        height: calc(100% / var(--k, 1));
+        pointer-events: none;
+      }
+      #ui > * {
+        pointer-events: none;
+      }
+      #ui #overlay.on {
+        pointer-events: auto;
+      }
+      #ui .btn,
+      #ui .cta,
+      #ui a {
+        pointer-events: auto;
+      }
+
       /* ---------- HUD ---------- */
       #hint {
         position: absolute;
@@ -279,8 +304,8 @@
       .panel {
         position: relative;
         width: 100%;
-        max-width: 400px;
-        max-height: calc(100dvh - 36px);
+        max-width: 510px;
+        max-height: calc(100% - 36px);
         overflow: auto;
         background: linear-gradient(180deg, rgba(17, 24, 48, 0.97), rgba(10, 15, 32, 0.97));
         border: 1px solid rgba(148, 170, 220, 0.2);
@@ -581,10 +606,10 @@
       #back {
         position: fixed;
         left: 14px;
-        top: 12px;
+        bottom: 12px;
         z-index: 9;
         font-family: var(--mono);
-        font-size: 10px;
+        font-size: calc(10px * var(--k, 1));
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: rgba(200, 214, 238, 0.55);
@@ -600,12 +625,6 @@
       #back:hover {
         color: #e9edf9;
         border-color: rgba(148, 170, 220, 0.4);
-      }
-      @media (max-width: 520px) {
-        #back {
-          top: auto;
-          bottom: 12px;
-        }
       }
     </style>
   </head>
@@ -633,31 +652,33 @@
     </div>
     <div id="stage">
       <canvas id="game" aria-label="In Transit playfield"></canvas>
-      <header id="hud" class="hidden">
-        <div class="hud-left">
-          <div class="kicker">
-            <span id="lvl">01</span><span class="dot"></span><b id="lvlname">Boisar</b><span id="year">2001</span><span id="combo"></span>
+      <div id="ui">
+        <header id="hud" class="hidden">
+          <div class="hud-left">
+            <div class="kicker">
+              <span id="lvl">01</span><span class="dot"></span><b id="lvlname">Boisar</b><span id="year">2001</span><span id="combo"></span>
+            </div>
+            <div id="bar"><i></i></div>
           </div>
-          <div id="bar"><i></i></div>
-        </div>
-        <div class="hud-right">
-          <div id="stumbles"></div>
-          <button class="btn" id="mute" aria-label="Toggle sound" title="Sound (M)">
-            <svg viewBox="0 0 24 24">
-              <path id="mutePath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z" />
-            </svg>
-          </button>
-          <button class="btn" id="pause" aria-label="Pause" title="Pause (P)">
-            <svg viewBox="0 0 24 24">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
-            </svg>
-          </button>
-        </div>
-      </header>
-      <div id="overlay"></div>
-      <div id="hint">move the pointer, drag, or use &#8592; &#8594; to steer</div>
-      <div id="deskhint" class="desk-hint hidden">&#8592; &#8594; steer &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; M sound</div>
+          <div class="hud-right">
+            <div id="stumbles"></div>
+            <button class="btn" id="mute" aria-label="Toggle sound" title="Sound (M)">
+              <svg viewBox="0 0 24 24">
+                <path id="mutePath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z" />
+              </svg>
+            </button>
+            <button class="btn" id="pause" aria-label="Pause" title="Pause (P)">
+              <svg viewBox="0 0 24 24">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div id="overlay"></div>
+        <div id="hint">move the pointer, drag, or use &#8592; &#8594; to steer</div>
+        <div id="deskhint" class="desk-hint hidden">&#8592; &#8594; steer &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; M sound</div>
+      </div>
     </div>
     <a id="back" href="/">&#8592; console</a>
     <script type="module" src="/src/main.js"></script>
