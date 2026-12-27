@@ -3,20 +3,21 @@
 const FILES = {
   boisar: '/art/01.webp',
   pune: '/art/02.webp',
-  kamala: '/art/03.webp',
   bharuch: '/art/04.webp',
   vadodara: '/art/05.webp',
-  fiitjee: '/art/06.webp',
   vit: '/art/07.webp',
-  giftcity: '/art/08.webp',
-  low: '/art/09.webp',
   payu: '/art/10.webp',
   now: '/art/11.webp'
+  // kamala, fiitjee, giftcity and low have no honest photograph: there is no
+  // free image of the school, the coaching centre, GIFT City or the abstract
+  // last chapter, and a picture of somewhere else is worse than none. Those
+  // chapters draw a typographic plate instead (see drawPlate in main.js).
 };
 
 export class Art {
   constructor() {
     this.cache = new Map();
+    this.plates = new Map();
   }
   preload(keys) {
     for (const k of keys) {
@@ -33,50 +34,69 @@ export class Art {
     return !!(im && im.complete && im.naturalWidth);
   }
   // The photos are portrait, 640x960. Cover-fitting one into a wide playfield
-  // shows a slice of wall and nothing else, which is what a full-bleed desktop
-  // stage looked like. On a wide field the scene is composed in a centred band
-  // at full strength, and the rest of the field is a dim continuation of the
-  // same photo faded into the ink, so the framing reads as deliberate.
-  draw(ctx, key, x, y, w, h, alpha = 0.42) {
+  // shows a slice of wall and nothing else, so a wide field gets the scene
+  // composed in a centred band with a blurred continuation of the same photo
+  // filling the sides. Both the band's edges and the fill are baked once into
+  // an offscreen plate: the band is drawn in vertical slices whose alpha ramps
+  // up over its edges, which is a real feather rather than a gradient laid over
+  // a hard edge.
+  plate(key, w, h, alpha, scale) {
     const im = this.cache.get(key);
-    if (!im || !im.complete || !im.naturalWidth) return;
+    if (!im || !im.complete || !im.naturalWidth) return null;
+    const id = key + ':' + Math.round(w) + 'x' + Math.round(h) + ':' + alpha + ':' + scale.toFixed(2);
+    const hit = this.plates.get(id);
+    if (hit) return hit;
     const iw = im.naturalWidth,
       ih = im.naturalHeight;
-    // the composed band is given a wide-ish aspect (1.25:1) rather than the
-    // photo's own 0.67, so a desktop frame is mostly scene instead of mostly
-    // frame; the crop this costs is vertical, which these photos can take
-    const bandW = Math.min(w, Math.max(h * 1.25, 380));
-    const wide = w > bandW * 1.12;
-    ctx.save();
-    if (wide) {
-      // blurred, so the sides read as the scene continuing out of focus rather
-      // than a second copy of the photo cropped to a strip
-      const cs = Math.max(w / iw, h / ih);
-      ctx.globalAlpha = alpha * 0.38;
-      ctx.filter = 'blur(30px) saturate(0.85)';
-      ctx.drawImage(im, x + (w - iw * cs) / 2, y + (h - ih * cs) / 2, iw * cs, ih * cs);
-      ctx.filter = 'none';
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w * scale));
+    cv.height = Math.max(1, Math.round(h * scale));
+    const c = cv.getContext('2d');
+    const W = cv.width,
+      H = cv.height;
+    c.fillStyle = '#06080f';
+    c.fillRect(0, 0, W, H);
+    const ar = iw / ih;
+    if (ar >= 1.45) {
+      // a landscape photograph crops a little and fills the field, which is
+      // what a wide stage wants; no band, no blur
+      const s = Math.max(W / iw, H / ih);
+      c.globalAlpha = alpha;
+      c.drawImage(im, (W - iw * s) / 2, (H - ih * s) / 2, iw * s, ih * s);
+      c.globalAlpha = 1;
+      // held back towards the console's ink so the HUD, the marker and the
+      // chapter's own drawing stay on top of it
+      c.fillStyle = 'rgba(7,10,24,.34)';
+      c.fillRect(0, 0, W, H);
+      const vig = c.createRadialGradient(
+        W / 2,
+        H * 0.48,
+        Math.min(W, H) * 0.22,
+        W / 2,
+        H * 0.5,
+        Math.max(W, H) * 0.72
+      );
+      vig.addColorStop(0, 'rgba(6,8,15,0)');
+      vig.addColorStop(1, 'rgba(6,8,15,.85)');
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+      this.plates.set(id, cv);
+      return cv;
     }
-    const bs = wide ? Math.max(bandW / iw, h / ih) : Math.max(w / iw, h / ih);
-    const bw = iw * bs,
-      bh = ih * bs;
-    const bx = x + (w - bw) / 2,
-      by = y + (h - bh) / 2;
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(im, bx, by, bw, bh);
-    if (wide) {
-      const feather = Math.min(170, bw * 0.28);
-      const fadeL = ctx.createLinearGradient(bx - 1, 0, bx + feather, 0);
-      fadeL.addColorStop(0, 'rgba(6,8,15,.95)');
-      fadeL.addColorStop(1, 'rgba(6,8,15,0)');
-      ctx.fillStyle = fadeL;
-      ctx.fillRect(bx - 1, y, feather + 1, h);
-      const fadeR = ctx.createLinearGradient(bx + bw + 1, 0, bx + bw - feather, 0);
-      fadeR.addColorStop(0, 'rgba(6,8,15,.95)');
-      fadeR.addColorStop(1, 'rgba(6,8,15,0)');
-      ctx.fillStyle = fadeR;
-      ctx.fillRect(bx + bw - feather, y, feather + 1, h);
-    }
-    ctx.restore();
+    // square or portrait: the scene is composed in a band, with a blurred
+    // continuation of the same photo filling the sides
+    const fs = Math.max(W / iw, H / ih);
+    c.filter = 'blur(' + Math.round(18 * scale) + 'px) saturate(.9)';
+    c.globalAlpha = alpha * 0.45;
+    c.drawImage(im, (W - iw * fs) / 2, (H - ih * fs) / 2, iw * fs, ih * fs);
+    c.filter = 'none';
+    c.globalAlpha = 1;
+    this.plates.set(id, cv);
+    return cv;
+  }
+  draw(ctx, key, x, y, w, h, alpha = 0.42, scale = 1) {
+    const plate = this.plate(key, w, h, alpha, scale);
+    if (!plate) return;
+    ctx.drawImage(plate, x, y, w, h);
   }
 }
