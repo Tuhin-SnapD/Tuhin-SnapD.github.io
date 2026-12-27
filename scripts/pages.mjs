@@ -20,6 +20,7 @@ export const VIEWS = [
     key: 'about',
     slug: '',
     label: 'About',
+    schema: 'ProfilePage',
     title: 'Tuhin Chakrabarty — Software Engineer 2 at PayU, Bengaluru',
     description:
       'Software engineer in Bengaluru building payment and consent infrastructure in Python on Kubernetes and AWS. Projects, open source and work history.'
@@ -28,6 +29,7 @@ export const VIEWS = [
     key: 'work',
     slug: 'work',
     label: 'Work',
+    schema: 'ProfilePage',
     title: 'Work — Tuhin Chakrabarty, PayU and Bank of America',
     description:
       'Four years in fintech and capital markets: consent and credit infrastructure at PayU, trading-platform tooling at Bank of America, and a B.Tech from VIT Vellore.'
@@ -36,6 +38,7 @@ export const VIEWS = [
     key: 'projects',
     slug: 'projects',
     label: 'Projects',
+    schema: 'CollectionPage',
     title: 'Projects — Tuhin Chakrabarty',
     description:
       'Fourteen repositories in Python, Go, Rust and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
@@ -44,6 +47,7 @@ export const VIEWS = [
     key: 'oss',
     slug: 'open-source',
     label: 'Open source',
+    schema: 'CollectionPage',
     title: 'Open source — Tuhin Chakrabarty',
     description:
       'Merged upstream in the Kubernetes Python client, APScheduler, pointblank, miniflux and GoReleaser: what each merged change fixes.'
@@ -52,6 +56,7 @@ export const VIEWS = [
     key: 'contact',
     slug: 'contact',
     label: 'Contact',
+    schema: 'ContactPage',
     title: 'Contact — Tuhin Chakrabarty',
     description:
       'Email, GitHub, LinkedIn, HackerRank, a one-page résumé and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.'
@@ -65,6 +70,36 @@ const UPSTREAM = await loadUpstream();
 const CRAWL = `<p class="crawl">Tuhin Chakrabarty is a software engineer in Bengaluru, India. He builds payment and consent infrastructure in Python, Go and C++ on Kubernetes and AWS, with OpenTelemetry, Prometheus and Grafana for observability, and writes developer tools in the open.</p>`;
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// Per-page structured data: a breadcrumb every subpage, plus the page type that
+// matches what the page actually is. The Person and WebSite nodes live in
+// index.html and are referenced by @id, so the graph stays one graph.
+function pageSchema(view) {
+  const url = SITE + (view.slug ? '/' + view.slug + '/' : '/');
+  const graph = [
+    {
+      '@type': view.schema || 'WebPage',
+      '@id': url + '#page',
+      url,
+      name: view.title,
+      description: view.description,
+      isPartOf: { '@id': SITE + '/#website' },
+      about: { '@id': SITE + '/#person' },
+      inLanguage: 'en'
+    }
+  ];
+  if (view.slug) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': url + '#breadcrumb',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Tuhin Chakrabarty', item: SITE + '/' },
+        { '@type': 'ListItem', position: 2, name: view.label, item: url }
+      ]
+    });
+  }
+  return `    <script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2)}\n    </script>`;
+}
 
 function rewriteHead(html, view) {
   const url = SITE + (view.slug ? '/' + view.slug + '/' : '/');
@@ -88,6 +123,7 @@ function rewriteHead(html, view) {
     `<meta property="og:description" content="${escape(view.description)}" />`
   );
   out = out.replace(/<meta name="twitter:title"[^>]*\/>\n?/, '');
+  out = out.replace('</head>', `${pageSchema(view)}\n  </head>`);
   out = out.replace(
     /<meta name="twitter:image:alt"[^>]*\/>/,
     (m) =>
