@@ -32,11 +32,12 @@ const G = {
   time: 0,
   shake: 0,
   fade: 0,
-  autopilot: true,
+  autopilot: false,
+  steered: false,
   stamp: 0,
   lineT: 0,
   results: [],
-  player: { x: 0, y: 0, r: 7, grab: 0, trail: [] }
+  player: { x: 0, y: 0, r: 10, grab: 0, trail: [] }
 };
 
 // ---- movement --------------------------------------------------------------
@@ -52,7 +53,10 @@ G.autopilotTarget = () => {
 G.steer = (dt, o) => {
   const p = G.player;
   let target = null;
-  if (input.targetX != null || input.axis()) G.autopilot = false;
+  if (input.targetX != null || input.axis()) {
+    G.autopilot = false;
+    G.steered = true;
+  }
   if (G.autopilot) target = G.autopilotTarget();
   else if (input.targetX != null) target = input.targetX + p.grab;
   else if (input.axis()) p.x = clamp(p.x + input.axis() * o.speed * dt, o.minX, o.maxX);
@@ -66,10 +70,16 @@ G.steer = (dt, o) => {
 let lastStumbles = -1,
   lastBar = -1;
 // first chapter only: say what to do, then get out of the way
+let hintShown = null;
 function paintHint() {
   const el = document.getElementById('hint');
   if (!el) return;
-  const show = G.state === 'play' && G.index === 0 && G.time < 4.2;
+  // Stays up until the player actually steers something, instead of vanishing
+  // after four seconds whether or not anyone worked out what to do. Called from
+  // the frame loop, so it only touches the DOM when the answer changes.
+  const show = G.state === 'play' && !G.steered;
+  if (show === hintShown) return;
+  hintShown = show;
   el.style.opacity = show ? '1' : '0';
 }
 function paintHud() {
@@ -400,7 +410,7 @@ function draw() {
     ctx.beginPath();
     ctx.rect(0, TOP, view.w, view.h - TOP - BOTTOM);
     ctx.clip();
-    art.draw(ctx, CHAPTERS[G.index].key, 0, TOP, view.w, view.h - TOP - BOTTOM, G.index === 8 ? 0.5 : 0.4);
+    art.draw(ctx, CHAPTERS[G.index].key, 0, TOP, view.w, view.h - TOP - BOTTOM, G.index === 8 ? 0.85 : 0.7);
     G.chapter.draw(ctx);
     drawPlayer(ctx);
     particles.draw(ctx);
@@ -493,6 +503,7 @@ function frame(now) {
   last = now;
   if (G.state === 'play' || G.state === 'line') update(dt);
   else particles.update(dt * 0.5);
+  paintHint();
   draw();
 }
 requestAnimationFrame(frame);

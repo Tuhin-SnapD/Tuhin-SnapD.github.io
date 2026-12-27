@@ -140,12 +140,20 @@ export class Follow extends Ch {
       h = this.h;
     grid(ctx, w, h, this.t * 20, 0.035);
     // two skylines, left and right, drifting
-    ctx.fillStyle = 'rgba(20,28,54,.85)';
+    // A silhouette skyline rather than nine flat bars: uneven widths, a lit
+    // roofline, and a body dark enough to stay behind the playfield.
     for (let i = 0; i < 9; i++) {
       const bw = w / 9,
-        bx = i * bw,
-        bh = 40 + ((i * 37) % 70);
-      ctx.fillRect(bx + 2, this.floor - bh, bw - 4, bh);
+        bx = i * bw + ((i * 13) % 9),
+        bh = 34 + ((i * 37) % 74),
+        wd = bw - 6 - ((i * 7) % 14);
+      const g = ctx.createLinearGradient(0, this.floor - bh, 0, this.floor);
+      g.addColorStop(0, 'rgba(26,36,68,.55)');
+      g.addColorStop(1, 'rgba(12,17,34,.35)');
+      ctx.fillStyle = g;
+      ctx.fillRect(bx, this.floor - bh, wd, bh);
+      ctx.fillStyle = 'rgba(127,176,255,.16)';
+      ctx.fillRect(bx, this.floor - bh, wd, 1);
     }
     const gd = this.guide;
     ctx.save();
@@ -232,6 +240,11 @@ export class SpellName extends Ch {
       }
       x += 30;
     }
+    // One line saying what the falling letters are for. Without it the board
+    // reads as rendering noise.
+    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(147,164,191,.9)';
+    ctx.fillText('COLLECT THE LETTERS IN ORDER · STEER INTO THEM', 20, TOP + 100);
     for (const l of this.letters) {
       ctx.font = '600 20px ui-monospace, monospace';
       ctx.fillStyle = l.ch === this.word[this.i] ? '#e9edf9' : 'rgba(148,170,220,.5)';

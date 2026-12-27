@@ -91,22 +91,12 @@
       }
       #stage {
         position: relative;
-        width: min(100vw, 560px);
+        width: 100vw;
         height: 100dvh;
         max-height: 100dvh;
         overflow: hidden;
         background: linear-gradient(180deg, #080c1c 0%, #070a18 55%, #06080f 100%);
         isolation: isolate;
-      }
-      @media (min-width: 640px) and (min-height: 720px) {
-        #stage {
-          height: min(880px, 100dvh);
-          border: 1px solid var(--line);
-          border-radius: 22px;
-          box-shadow:
-            0 40px 120px -30px rgba(0, 0, 0, 0.9),
-            0 0 0 1px rgba(255, 255, 255, 0.02) inset;
-        }
       }
       #game {
         display: block;
@@ -666,7 +656,7 @@
         </div>
       </header>
       <div id="overlay"></div>
-      <div id="hint">drag or tap to steer</div>
+      <div id="hint">move the pointer, drag, or use &#8592; &#8594; to steer</div>
       <div id="deskhint" class="desk-hint hidden">&#8592; &#8594; steer &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; M sound</div>
     </div>
     <a id="back" href="/">&#8592; console</a>

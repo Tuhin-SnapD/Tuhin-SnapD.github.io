@@ -77,7 +77,9 @@ export class Input {
     el.addEventListener(
       'pointermove',
       (e) => {
-        if (!this.down) return;
+        // Hover steers as well as drag: on a desktop nobody holds the button
+        // down to see whether a thing responds, so a canvas that ignores the
+        // pointer reads as broken.
         const p = pos(e);
         this.x = p.x;
         this.y = p.y;
