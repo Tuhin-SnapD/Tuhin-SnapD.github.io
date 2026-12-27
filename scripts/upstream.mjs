@@ -126,18 +126,15 @@ export function applyUpstream(html, entries) {
 
   out = out.replace(/(<b>)\d+(<\/b><span>merged upstream<\/span>)/, `$1${n}$2`);
 
-  // The stat row and the marquee count the same lists: the repositories recorded
-  // in data/upstream.json, and the projects carrying a live badge. Every one of
-  // these was typed by hand and drifted on the first refresh, so they are all
-  // derived here now.
-  const repositories = entries.length;
+  // The merge count and the live-demo count are derived, because both were typed
+  // by hand once and drifted on the first refresh. The project and repository
+  // counts are not: they belong to the projects view, which has its own list.
   const liveDemos = (out.match(/class="badge live">LIVE DEMO</g) || []).length;
-  out = out.replace(/(<b>)\d+(<\/b><span>repositories<\/span>)/, `$1${repositories}$2`);
   out = out.replace(/(<b>)\d+(<\/b><span>live demos<\/span>)/, `$1${liveDemos}$2`);
-  out = out.replace(
-    /\d+( REPOSITORIES \u00b7 <b>\s*)\d+( LIVE DEMOS<\/b>)/g,
-    `${repositories}$1${liveDemos}$2`
-  );
+  // The marquee names his projects, not the upstream repositories. Those two
+  // counts happened to be the same number in the copy and drifted apart the
+  // moment one of them changed, so only the live-demo count is derived here.
+  out = out.replace(/(\d+ PROJECTS \u00b7 <b>\s*)\d+( LIVE DEMOS<\/b>)/g, `$1${liveDemos}$2`);
   out = out.replace(/OPEN SOURCE: \d+( UPSTREAM MERGES?)/g, `OPEN SOURCE: ${n}$1`);
 
   out = out.replace(/Merged upstream in [^.<]*\./, `Merged upstream in ${namesSentence(entries)}.`);

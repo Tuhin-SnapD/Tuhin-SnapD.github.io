@@ -33,7 +33,7 @@
     ],
     projects: [
       'Projects \u2014 Tuhin Chakrabarty',
-      'Fourteen repositories in Python, Go and TypeScript: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
+      'Fourteen projects from his public repositories: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
     ],
     oss: [
       'Open source \u2014 Tuhin Chakrabarty',
@@ -307,7 +307,7 @@
   var HELP = [
     ['about', 'who I am, in one screen'],
     ['work', 'PayU and Bank of America'],
-    ['projects', 'the fourteen repositories'],
+    ['projects', 'the fourteen projects'],
     ['oss', 'merged upstream'],
     ['contact', 'email, GitHub, LinkedIn, résumé'],
     ['ls', 'list project slugs'],
@@ -761,7 +761,7 @@
 
   var boot = [
     ['TUHIN_OS v1.0 — cold boot', 'dim', 0],
-    ['mounting /projects ............ 14 records', null, 90],
+    ['mounting /projects ............ 14 projects', null, 90],
     ['mounting /open-source ......... 3 merged upstream', null, 90],
     ['link up. you are talking to a public console.', 'ok', 120],
     ["type 'help' for commands, or use the bar at the bottom.", 'dim', 120]
