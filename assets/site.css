@@ -1564,6 +1564,29 @@ body.resizing .term-grip::before {
     font-size: 24px;
   }
 }
+/* Under about 360 the five theme chips stop fitting on one line: their text
+   sets a minimum width each, so the row used to run past the right edge and
+   clip PAPER. Tighten the chips instead of letting the row overflow. */
+@media (max-width: 380px) {
+  .rail {
+    padding: 4px 8px;
+    gap: 8px;
+  }
+  .themes {
+    gap: 3px;
+  }
+  .themes button {
+    padding: 0 4px;
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+  }
+  .themes i {
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 6px var(--c);
+  }
+}
+
 @media (max-width: 420px) {
   .topbar-r a {
     display: none;
