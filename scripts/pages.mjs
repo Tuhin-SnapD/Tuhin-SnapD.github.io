@@ -163,15 +163,10 @@ export async function buildPages() {
   }
 
   // sitemap + robots
-  const GAME = { loc: SITE + '/game/', priority: '0.5' };
   const urls = VIEWS.map(
     (v) =>
       `  <url>\n    <loc>${SITE}${v.slug ? '/' + v.slug + '/' : '/'}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${v.slug ? '0.7' : '1.0'}</priority>\n  </url>`
-  )
-    .concat(
-      `  <url>\n    <loc>${GAME.loc}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${GAME.priority}</priority>\n  </url>`
-    )
-    .join('\n');
+  ).join('\n');
 
   await writeFile(
     dist + '/sitemap.xml',
@@ -180,7 +175,7 @@ export async function buildPages() {
 
   await writeFile(
     dist + '/robots.txt',
-    `User-agent: *\nAllow: /\nDisallow: /preview/\n\nSitemap: ${SITE}/sitemap.xml\n`
+    `User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /game/\n\nSitemap: ${SITE}/sitemap.xml\n`
   );
 
   // 404 for GitHub Pages: any unknown path gets this instead of their bare page
