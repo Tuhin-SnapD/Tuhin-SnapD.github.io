@@ -105,8 +105,9 @@ function rewriteHead(html, view) {
   const url = SITE + (view.slug ? '/' + view.slug + '/' : '/');
   let out = html;
   out = out.replace(/<title>[\s\S]*?<\/title>/, `<title>${escape(view.title)}</title>`);
+  // prettier wraps the long meta tags across lines, so match any whitespace
   out = out.replace(
-    /<meta name="description" content="[^"]*" \/>/,
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
     `<meta name="description" content="${escape(view.description)}" />`
   );
   out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);
@@ -119,7 +120,7 @@ function rewriteHead(html, view) {
     `<meta property="og:title" content="${escape(view.title)}" />`
   );
   out = out.replace(
-    /<meta property="og:description" content="[^"]*" \/>/,
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:description" content="${escape(view.description)}" />`
   );
   out = out.replace(/<meta name="twitter:title"[^>]*\/>\n?/, '');
@@ -135,6 +136,12 @@ function rewriteHead(html, view) {
 
 function showOnly(html, key) {
   let out = html;
+  // one h1 per page: the heading of the section this page shows. The source
+  // document has the about heading as its only h1, so every other page used to
+  // ship an h1 reading "about" with its own heading a level down.
+  out = out.replace(/<(h1|h2) class="h" id="h-([a-z]+)">([\s\S]*?)<\/\1>/g, (m, tag, name, inner) =>
+    name === key ? `<h1 class="h" id="h-${name}">${inner}</h1>` : `<h2 class="h" id="h-${name}">${inner}</h2>`
+  );
   // every section: hidden unless it is this one
   out = out.replace(/<section class="view" id="view-([a-z]+)"([^>]*)>/g, (m, name, rest) => {
     const clean = rest.replace(/\s*hidden(="")?/, '');
