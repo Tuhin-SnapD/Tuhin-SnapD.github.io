@@ -1,4 +1,18 @@
-import { View, Input, Sfx, Particles, clamp, lerp, rand, C, TAU, glowDot, label, MONO } from './core.js';
+import {
+  View,
+  Input,
+  Sfx,
+  Particles,
+  clamp,
+  lerp,
+  rand,
+  C,
+  TAU,
+  glowDot,
+  label,
+  MONO,
+  grid
+} from './core.js';
 import { CHAPTERS, CLOSING, TITLE, TAGLINE } from './story.js';
 import { IMPL, TOP, BOTTOM } from './chapters.js';
 import { Art } from './art.js';
@@ -32,11 +46,14 @@ const G = {
   time: 0,
   shake: 0,
   fade: 0,
-  autopilot: true,
+  autopilot: false,
+  steered: false,
+  playT: 0,
+  steerT: -1,
   stamp: 0,
   lineT: 0,
   results: [],
-  player: { x: 0, y: 0, r: 7, grab: 0, trail: [] }
+  player: { x: 0, y: 0, r: 10, grab: 0, trail: [] }
 };
 
 // ---- movement --------------------------------------------------------------
@@ -52,7 +69,13 @@ G.autopilotTarget = () => {
 G.steer = (dt, o) => {
   const p = G.player;
   let target = null;
-  if (input.targetX != null || input.axis()) G.autopilot = false;
+  if (input.targetX != null || input.axis()) {
+    G.autopilot = false;
+    if (!G.steered) {
+      G.steered = true;
+      G.steerT = G.playT;
+    }
+  }
   if (G.autopilot) target = G.autopilotTarget();
   else if (input.targetX != null) target = input.targetX + p.grab;
   else if (input.axis()) p.x = clamp(p.x + input.axis() * o.speed * dt, o.minX, o.maxX);
@@ -62,14 +85,94 @@ G.steer = (dt, o) => {
   if (p.trail.length > 22) p.trail.shift();
 };
 
+// Chapters with no honest photograph draw their own plate: the place and the
+// year on the console background, in the chapter's own accent. Same type
+// treatment as the chapter stamp, so it reads as part of the game rather than
+// as a missing image.
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function drawPlate(ctx, ch, y0, w, h) {
+  const accent = ch.accent || '#3b82f6';
+  ctx.fillStyle = '#080c1c';
+  ctx.fillRect(0, y0, w, h);
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + h);
+  g.addColorStop(0, 'rgba(7,10,24,0)');
+  g.addColorStop(0.5, hexA(accent, 0.12));
+  g.addColorStop(1, 'rgba(6,8,15,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, y0, w, h);
+  grid(ctx, w, h, G.time * 12, 0.05, 46);
+  const cx = w / 2,
+    cy = y0 + h * 0.44;
+  const bw = Math.min(w * 0.62, 460);
+  ctx.strokeStyle = hexA(accent, 0.45);
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - bw / 2, cy - 64);
+  ctx.lineTo(cx + bw / 2, cy - 64);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f2f6ff';
+  ctx.font = '700 30px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.shadowColor = 'rgba(4,6,14,.9)';
+  ctx.shadowBlur = 18;
+  ctx.fillText(ch.name, cx, cy);
+  ctx.shadowBlur = 0;
+  ctx.textAlign = 'left';
+  label(ctx, [ch.year, ch.place].filter(Boolean).join('  \u00b7  '), cx, cy + 30, {
+    size: 11,
+    weight: 600,
+    color: hexA(accent, 0.95),
+    align: 'center',
+    spacing: 2.6
+  });
+  if (ch.sub)
+    label(ctx, ch.sub.toUpperCase(), cx, cy + 56, {
+      size: 9.5,
+      color: 'rgba(190,205,230,.62)',
+      align: 'center',
+      spacing: 2.2
+    });
+  ctx.strokeStyle = hexA(accent, 0.45);
+  ctx.beginPath();
+  ctx.moveTo(cx - bw / 2, cy + 86);
+  ctx.lineTo(cx + bw / 2, cy + 86);
+  ctx.stroke();
+}
+
 // ---- hud -------------------------------------------------------------------
 let lastStumbles = -1,
   lastBar = -1;
 // first chapter only: say what to do, then get out of the way
+let hintShown = null;
+// A touch screen has no pointer and no arrow keys; a desktop has no thumb.
+const FINE = '(hover: hover) and (pointer: fine)';
+// A touch screen reports no fine pointer and no hover; a desktop reports both.
+// maxTouchPoints catches the hybrid laptops, which still want the pointer copy.
+const hasPointer = () => matchMedia(FINE).matches && !(navigator.maxTouchPoints > 0);
+const HINT_COPY = {
+  fine: 'move the pointer, drag, or use \u2190 \u2192 to steer',
+  touch: 'drag anywhere to steer \u00b7 tap when a chapter asks'
+};
+function setHintCopy() {
+  const el = document.getElementById('hint');
+  if (el) el.textContent = hasPointer() ? HINT_COPY.fine : HINT_COPY.touch;
+}
 function paintHint() {
   const el = document.getElementById('hint');
   if (!el) return;
-  const show = G.state === 'play' && G.index === 0 && G.time < 4.2;
+  // Stays up until the player actually steers something, instead of vanishing
+  // after four seconds whether or not anyone worked out what to do. Called from
+  // the frame loop, so it only touches the DOM when the answer changes.
+  // Kept up until the player has steered, and for a few seconds after the
+  // first steering so a hover at the wrong moment cannot wipe it before it has
+  // been read. A pointer resting over the canvas counts as steering, which is
+  // why the grace period is needed at all.
+  const show = G.state === 'play' && (!G.steered || G.playT - G.steerT < 3.5);
+  if (show === hintShown) return;
+  hintShown = show;
   el.style.opacity = show ? '1' : '0';
 }
 function paintHud() {
@@ -109,7 +212,9 @@ function showTitle() {
       '<h1>Eleven places<br>that made me.</h1>' +
       '<p>A short game about growing up in Boisar, school in Thane and Bharuch, Vadodara, FIITJEE, VIT, GIFT City, and now. Three minutes, one thumb.</p>' +
       '<div class="how">' +
-      '<div><b>steer</b><span>drag anywhere, or arrow keys</span></div>' +
+      '<div><b>steer</b><span>' +
+      (hasPointer() ? 'move the pointer, drag, or arrow keys' : 'drag anywhere with your thumb') +
+      '</span></div>' +
       '<div><b>tap</b><span>when a chapter asks for it</span></div>' +
       '<div><b>no dying</b><span>a stumble costs nothing but pride</span></div>' +
       '</div>' +
@@ -251,6 +356,7 @@ function press() {
 function update(dt) {
   G.time += dt;
   if (G.state === 'play') {
+    G.playT += dt;
     G.chapter.update(dt);
     particles.update(dt);
     G.shake = Math.max(0, G.shake - dt * 3.4);
@@ -333,22 +439,40 @@ function drawTimeline(ctx) {
 
 function drawStamps(ctx) {
   const w = view.w;
-  if (G.state === 'play' && G.stamp < 2.2) {
+  if (G.state === 'play' && G.stamp < 2.2 && art.ready(CHAPTERS[G.index].key)) {
     const a = clamp(Math.min(G.stamp / 0.3, (2.2 - G.stamp) / 0.7), 0, 1);
     const ch = CHAPTERS[G.index];
     ctx.globalAlpha = a;
+    // the wide stage puts this over a lit wall; a shadow keeps the word
+    // readable from the first frame without adding a panel behind it
+    const sy = view.h * 0.34;
     ctx.font = '700 30px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillStyle = '#f2f6ff';
     ctx.textAlign = 'center';
-    ctx.fillText(ch.name, w / 2, view.h * 0.34);
+    const plate = ctx.createLinearGradient(0, sy - 82, 0, sy + 60);
+    plate.addColorStop(0, 'rgba(5,7,16,0)');
+    plate.addColorStop(0.32, 'rgba(5,7,16,.74)');
+    plate.addColorStop(0.78, 'rgba(5,7,16,.74)');
+    plate.addColorStop(1, 'rgba(5,7,16,0)');
+    ctx.fillStyle = plate;
+    ctx.fillRect(0, sy - 82, w, 142);
+    ctx.fillStyle = '#f2f6ff';
+    ctx.shadowColor = 'rgba(4,6,14,.95)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 2;
+    ctx.fillText(ch.name, w / 2, sy);
     const sub = [ch.year, ch.place].filter(Boolean).join('  \u00b7  ');
     if (sub)
-      label(ctx, sub, w / 2, view.h * 0.34 + 24, {
-        size: 10,
-        color: 'rgba(190,205,230,.8)',
+      label(ctx, sub, w / 2, sy + 24, {
+        size: 11.5,
+        weight: 600,
+        color: '#eef4ff',
         align: 'center',
         spacing: 2.6
       });
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
     ctx.textAlign = 'left';
     ctx.globalAlpha = 1;
   }
@@ -400,7 +524,19 @@ function draw() {
     ctx.beginPath();
     ctx.rect(0, TOP, view.w, view.h - TOP - BOTTOM);
     ctx.clip();
-    art.draw(ctx, CHAPTERS[G.index].key, 0, TOP, view.w, view.h - TOP - BOTTOM, G.index === 8 ? 0.5 : 0.4);
+    const chKey = CHAPTERS[G.index].key;
+    if (art.ready(chKey))
+      art.draw(
+        ctx,
+        chKey,
+        0,
+        TOP,
+        view.w,
+        view.h - TOP - BOTTOM,
+        G.index === 8 ? 0.85 : 0.7,
+        view.k * view.dpr
+      );
+    else drawPlate(ctx, CHAPTERS[G.index], TOP, view.w, view.h - TOP - BOTTOM);
     G.chapter.draw(ctx);
     drawPlayer(ctx);
     particles.draw(ctx);
@@ -485,6 +621,8 @@ document.addEventListener('visibilitychange', () => {
 
 // ---- boot ------------------------------------------------------------------
 art.preload(['boisar']);
+setHintCopy();
+matchMedia(FINE).addEventListener?.('change', setHintCopy);
 showTitle();
 let last = performance.now();
 function frame(now) {
@@ -493,6 +631,7 @@ function frame(now) {
   last = now;
   if (G.state === 'play' || G.state === 'line') update(dt);
   else particles.update(dt * 0.5);
+  paintHint();
   draw();
 }
 requestAnimationFrame(frame);

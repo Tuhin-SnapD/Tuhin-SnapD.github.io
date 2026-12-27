@@ -91,22 +91,12 @@
       }
       #stage {
         position: relative;
-        width: min(100vw, 560px);
+        width: 100vw;
         height: 100dvh;
         max-height: 100dvh;
         overflow: hidden;
         background: linear-gradient(180deg, #080c1c 0%, #070a18 55%, #06080f 100%);
         isolation: isolate;
-      }
-      @media (min-width: 640px) and (min-height: 720px) {
-        #stage {
-          height: min(880px, 100dvh);
-          border: 1px solid var(--line);
-          border-radius: 22px;
-          box-shadow:
-            0 40px 120px -30px rgba(0, 0, 0, 0.9),
-            0 0 0 1px rgba(255, 255, 255, 0.02) inset;
-        }
       }
       #game {
         display: block;
@@ -114,6 +104,31 @@
         height: 100%;
         touch-action: none;
         cursor: crosshair;
+      }
+
+      /* ---------- UI layer ----------
+         The canvas scales its own coordinate space with the stage; this layer
+         keeps the DOM furniture (HUD, cards, instructions) in the same units by
+         scaling the whole layer instead of restyling every size. */
+      #ui {
+        position: absolute;
+        inset: 0;
+        transform: scale(var(--k, 1));
+        transform-origin: top left;
+        width: calc(100% / var(--k, 1));
+        height: calc(100% / var(--k, 1));
+        pointer-events: none;
+      }
+      #ui > * {
+        pointer-events: none;
+      }
+      #ui #overlay.on {
+        pointer-events: auto;
+      }
+      #ui .btn,
+      #ui .cta,
+      #ui a {
+        pointer-events: auto;
       }
 
       /* ---------- HUD ---------- */
@@ -127,7 +142,8 @@
         font-size: 10px;
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: rgba(200, 214, 238, 0.72);
+        color: rgba(222, 233, 250, 0.92);
+        text-shadow: 0 1px 10px rgba(4, 6, 14, 0.95);
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.5s ease;
@@ -156,7 +172,8 @@
         font-size: 10px;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: var(--muted);
+        color: #c9d6ec;
+        text-shadow: 0 1px 8px rgba(4, 6, 14, 0.9);
         display: flex;
         align-items: center;
         gap: 8px;
@@ -222,7 +239,7 @@
         transform: rotate(45deg) scale(0.75);
       }
       #year {
-        color: var(--muted);
+        color: #aab8d2;
         font-size: 10px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -289,8 +306,8 @@
       .panel {
         position: relative;
         width: 100%;
-        max-width: 400px;
-        max-height: calc(100dvh - 36px);
+        max-width: 510px;
+        max-height: calc(100% - 36px);
         overflow: auto;
         background: linear-gradient(180deg, rgba(17, 24, 48, 0.97), rgba(10, 15, 32, 0.97));
         border: 1px solid rgba(148, 170, 220, 0.2);
@@ -591,10 +608,10 @@
       #back {
         position: fixed;
         left: 14px;
-        top: 12px;
+        bottom: 12px;
         z-index: 9;
         font-family: var(--mono);
-        font-size: 10px;
+        font-size: calc(10px * var(--k, 1));
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: rgba(200, 214, 238, 0.55);
@@ -610,12 +627,6 @@
       #back:hover {
         color: #e9edf9;
         border-color: rgba(148, 170, 220, 0.4);
-      }
-      @media (max-width: 520px) {
-        #back {
-          top: auto;
-          bottom: 12px;
-        }
       }
     </style>
   </head>
@@ -643,31 +654,33 @@
     </div>
     <div id="stage">
       <canvas id="game" aria-label="In Transit playfield"></canvas>
-      <header id="hud" class="hidden">
-        <div class="hud-left">
-          <div class="kicker">
-            <span id="lvl">01</span><span class="dot"></span><b id="lvlname">Boisar</b><span id="year">2001</span><span id="combo"></span>
+      <div id="ui">
+        <header id="hud" class="hidden">
+          <div class="hud-left">
+            <div class="kicker">
+              <span id="lvl">01</span><span class="dot"></span><b id="lvlname">Boisar</b><span id="year">2001</span><span id="combo"></span>
+            </div>
+            <div id="bar"><i></i></div>
           </div>
-          <div id="bar"><i></i></div>
-        </div>
-        <div class="hud-right">
-          <div id="stumbles"></div>
-          <button class="btn" id="mute" aria-label="Toggle sound" title="Sound (M)">
-            <svg viewBox="0 0 24 24">
-              <path id="mutePath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z" />
-            </svg>
-          </button>
-          <button class="btn" id="pause" aria-label="Pause" title="Pause (P)">
-            <svg viewBox="0 0 24 24">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
-            </svg>
-          </button>
-        </div>
-      </header>
-      <div id="overlay"></div>
-      <div id="hint">drag or tap to steer</div>
-      <div id="deskhint" class="desk-hint hidden">&#8592; &#8594; steer &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; M sound</div>
+          <div class="hud-right">
+            <div id="stumbles"></div>
+            <button class="btn" id="mute" aria-label="Toggle sound" title="Sound (M)">
+              <svg viewBox="0 0 24 24">
+                <path id="mutePath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z" />
+              </svg>
+            </button>
+            <button class="btn" id="pause" aria-label="Pause" title="Pause (P)">
+              <svg viewBox="0 0 24 24">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div id="overlay"></div>
+        <div id="hint">move the pointer, drag, or use &#8592; &#8594; to steer</div>
+        <div id="deskhint" class="desk-hint hidden">&#8592; &#8594; steer &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; M sound</div>
+      </div>
     </div>
     <a id="back" href="/">&#8592; console</a>
     <script type="module" src="/src/main.js"></script>

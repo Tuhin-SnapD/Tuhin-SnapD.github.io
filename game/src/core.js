@@ -33,13 +33,23 @@ export class View {
   resize() {
     const r = this.canvas.getBoundingClientRect();
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    this.w = Math.max(1, r.width);
-    this.h = Math.max(1, r.height);
+    const wPx = Math.max(1, r.width);
+    const hPx = Math.max(1, r.height);
+    // Everything in the game is drawn in units tuned for a phone: a 10px label
+    // is a 10px label whatever the stage is. Full-bleed on a desktop that left
+    // the HUD, the cards and the marker at phone size inside a window three
+    // times as wide, so the coordinate space now grows with the stage and every
+    // drawing call keeps working in the same units it always did.
+    const k = clamp(wPx / 1100, 1, 1.5);
+    this.k = k;
     this.dpr = dpr;
-    this.canvas.width = Math.round(this.w * dpr);
-    this.canvas.height = Math.round(this.h * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.w = wPx / k;
+    this.h = hPx / k;
+    this.canvas.width = Math.round(wPx * dpr);
+    this.canvas.height = Math.round(hPx * dpr);
+    this.ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
     this.ctx.textBaseline = 'middle';
+    document.documentElement.style.setProperty('--k', String(k));
   }
 }
 
@@ -55,9 +65,11 @@ export class Input {
     this.keys = new Set();
     this.onTap = null;
     const el = view.canvas;
+    // Pointer positions arrive in CSS px; the game thinks in design units.
     const pos = (e) => {
       const r = el.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      const k = this.view.k || 1;
+      return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
     };
     el.addEventListener(
       'pointerdown',
@@ -77,7 +89,9 @@ export class Input {
     el.addEventListener(
       'pointermove',
       (e) => {
-        if (!this.down) return;
+        // Hover steers as well as drag: on a desktop nobody holds the button
+        // down to see whether a thing responds, so a canvas that ignores the
+        // pointer reads as broken.
         const p = pos(e);
         this.x = p.x;
         this.y = p.y;
