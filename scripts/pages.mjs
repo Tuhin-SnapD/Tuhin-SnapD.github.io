@@ -59,7 +59,7 @@ export const VIEWS = [
     schema: 'ContactPage',
     title: 'Contact — Tuhin Chakrabarty',
     description:
-      'Email, GitHub, LinkedIn, HackerRank, a one-page résumé and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.'
+      'Email, GitHub, LinkedIn and HackerRank for Tuhin Chakrabarty, a software engineer in Bengaluru, plus the long-form portfolio.'
   }
 ];
 
