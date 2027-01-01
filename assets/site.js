@@ -309,10 +309,9 @@
     ['work', 'PayU and Bank of America'],
     ['projects', 'the fourteen projects'],
     ['oss', 'merged upstream'],
-    ['contact', 'email, GitHub, LinkedIn, résumé'],
+    ['contact', 'email, GitHub, LinkedIn'],
     ['ls', 'list project slugs'],
     ['open <slug>', 'open one project, e.g. open codemind'],
-    ['resume', 'download the one-page PDF'],
     ['game', 'play In Transit'],
     ['theme <name>', 'blue, amber, mint, mono or paper'],
     ['clear', 'clear this log'],
@@ -366,15 +365,6 @@
         var p = PROJECTS[arg];
         say(p.name + ' — ' + p.line, null, 0);
         say(link(p.url, p.url), null, 60);
-        break;
-
-      case 'resume':
-        say(
-          link('https://tuhinc.netlify.app/Tuhin_Chakrabarty_Resume.pdf', 'one page, PDF — opening'),
-          'ok',
-          0
-        );
-        window.open('https://tuhinc.netlify.app/Tuhin_Chakrabarty_Resume.pdf', '_blank', 'noopener');
         break;
 
       case 'game':
