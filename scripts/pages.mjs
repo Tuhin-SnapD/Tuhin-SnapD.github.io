@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = new URL('..', import.meta.url).pathname;
 const dist = root + 'dist';
-const SITE = 'https://tuhin-snapd.github.io';
+const SITE = 'https://tuhin.runs-at.dev';
 const TODAY = new Date().toISOString().slice(0, 10);
 
 export const VIEWS = [

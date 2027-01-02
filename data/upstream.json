@@ -3,35 +3,40 @@
     "rank": 1,
     "repo": "kubernetes-client/python",
     "name": "Kubernetes Python client",
-    "headline": "Six fixes in the generated client",
-    "writeup": "format_quantity() refuses NaN and Infinity instead of emitting a value the server rejects and parse_quantity() cannot read back; parse_quantity() refuses an uppercase K suffix and rounds finer than a nano unit the way the API server does; a kubeconfig tokenFile loses its trailing newline, which used to make urllib3 reject every request; Watch.stream() reconnects when timeout_seconds=0 and the stream closes; an explicitly passed empty yaml_objects list is treated as supplied.",
+    "headline": "Seven fixes in the generated client",
+    "writeup": "format_quantity() refuses NaN and Infinity instead of emitting a value the server rejects and parse_quantity() cannot read back; parse_quantity() refuses an uppercase K suffix and rounds finer than a nano unit the way the API server does; a kubeconfig tokenFile loses its trailing newline, which used to make urllib3 reject every request; Watch.stream() reconnects when timeout_seconds=0 and the stream closes; an explicitly passed empty yaml_objects list is treated as supplied. Since 25 December, WSClient.update() drains frames a TLS socket has already decrypted instead of leaving them for the next read, so a watch on a wss:// connection no longer stalls on data the client has already received.",
     "prs": [
-      {
-        "number": 2859,
-        "merged_at": "2026-12-22T23:12:01Z"
-      },
       {
         "number": 2862,
         "merged_at": "2026-12-22T17:58:02Z"
       },
       {
-        "number": 2868,
-        "merged_at": "2026-12-23T18:12:05Z"
-      },
-      {
-        "number": 2869,
-        "merged_at": "2026-12-23T17:52:05Z"
+        "number": 2859,
+        "merged_at": "2026-12-22T23:12:01Z"
       },
       {
         "number": 2871,
         "merged_at": "2026-12-23T17:18:04Z"
       },
       {
+        "number": 2869,
+        "merged_at": "2026-12-23T17:52:05Z"
+      },
+      {
+        "number": 2868,
+        "merged_at": "2026-12-23T18:12:05Z"
+      },
+      {
         "number": 2876,
         "merged_at": "2026-12-24T17:00:13Z"
+      },
+      {
+        "number": 2907,
+        "merged_at": "2026-12-28T17:54:15Z"
       }
     ],
-    "count": 6
+    "count": 7,
+    "window": null
   },
   {
     "rank": 2,
@@ -45,7 +50,8 @@
         "merged_at": "2026-12-25T11:51:50Z"
       }
     ],
-    "count": 1
+    "count": 1,
+    "window": null
   },
   {
     "rank": 3,
@@ -65,16 +71,16 @@
     "rank": 4,
     "repo": "posit-dev/pointblank",
     "name": "pointblank",
-    "headline": "Five fixes in the validation engine",
-    "writeup": "Trailing-newline values now fail on pandas and Polars alike, because Python's $ matched before a final newline and the Rust engine's did not; an all-null object column is counted as nulls instead of skipped as a string; an object date column records an eval_error instead of killing the interrogation; iban() generates from each country's SWIFT registry layout; and the IBAN spec checks all 89 registry countries. The IPv4 spec pattern also stopped accepting an octet with a leading zero, which some resolvers read as octal: 010.010.010.010 passed as valid while meaning 8.8.8.8.",
+    "headline": "Thirteen fixes in the validation engine",
+    "writeup": "Five fixes in the validation engine, then seven more since 25 December: a pandas object column of booleans is refused in a comparison step and one holding no string is refused in a string step, rather than being coerced and passing silently; a schema step report builds without polars; an inclusive= pair that is not two booleans is rejected; and the data card escapes backticks in column names, pipes in table headers and backslashes in cells, so a column name can no longer break the rendered table.",
     "prs": [
-      {
-        "number": 741,
-        "merged_at": "2026-12-22T23:29:33Z"
-      },
       {
         "number": 732,
         "merged_at": "2026-12-22T22:09:20Z"
+      },
+      {
+        "number": 741,
+        "merged_at": "2026-12-22T23:29:33Z"
       },
       {
         "number": 749,
@@ -91,23 +97,61 @@
       {
         "number": 813,
         "merged_at": "2026-12-25T19:24:08Z"
+      },
+      {
+        "number": 839,
+        "merged_at": "2026-12-26T05:18:58Z"
+      },
+      {
+        "number": 874,
+        "merged_at": "2026-12-26T06:07:40Z"
+      },
+      {
+        "number": 887,
+        "merged_at": "2026-12-26T20:43:33Z"
+      },
+      {
+        "number": 902,
+        "merged_at": "2026-12-27T14:45:54Z"
+      },
+      {
+        "number": 905,
+        "merged_at": "2026-12-27T18:16:33Z"
+      },
+      {
+        "number": 908,
+        "merged_at": "2026-12-27T20:47:36Z"
+      },
+      {
+        "number": 919,
+        "merged_at": "2026-12-28T02:53:04Z"
       }
     ],
-    "count": 6
+    "count": 13,
+    "window": null
   },
   {
     "rank": 5,
     "repo": "miniflux/v2",
     "name": "miniflux",
-    "headline": "OAuth2 login returns to the requested page",
-    "writeup": "The redirect URL is stored in the web session next to the state and code verifier, read back before the flow is cleared, and checked with urllib.IsRelativePath at both ends, so the login lands where the reader asked and a crafted value cannot become an open redirect.",
+    "headline": "Dates with a time-zone comment, and the HTML alternate link",
+    "writeup": "OAuth2 login returns to the requested page. Since 25 December: a date carrying a trailing time-zone comment is parsed rather than dropped, and an entry's HTML alternate link is preferred over the plain one when the feed offers both.",
     "prs": [
       {
         "number": 4799,
         "merged_at": "2026-12-22T04:08:30Z"
+      },
+      {
+        "number": 4815,
+        "merged_at": "2026-12-26T05:26:45Z"
+      },
+      {
+        "number": 4802,
+        "merged_at": "2026-12-31T03:25:26Z"
       }
     ],
-    "count": 1
+    "count": 3,
+    "window": null
   },
   {
     "rank": 6,
@@ -145,8 +189,8 @@
     "rank": 8,
     "repo": "pypa/bandersnatch",
     "name": "bandersnatch",
-    "headline": "Hash-pinned allowlists start, retention keeps the right page",
-    "writeup": "A hash-pinned requirements file now works as the allowlist: --hash options and continuation lines are stripped before Requirement parses the line, which used to raise InvalidRequirement and stop bandersnatch mirror before it synced anything. Retention sorts kept index pages by the timestamp in the name, so index_10_... no longer sorts ahead of index_9_... .",
+    "headline": "Seven fixes in mirroring, retention and delete",
+    "writeup": "A hash-pinned requirements file now works as the allowlist: --hash options and continuation lines are stripped before Requirement parses the line, which used to raise InvalidRequirement and stop bandersnatch mirror before it synced anything. Retention sorts kept index pages by the timestamp in the name, so index_10_... no longer sorts ahead of index_9_... . Since 25 December: a missing requires-python or upload time is written as an empty string instead of null; a worker count below one is refused rather than syncing nothing; a release without an upload time sorts as the oldest; sync and verify read a release file's upload time the same way; and delete reads the package JSON through the storage backend instead of the local filesystem, so it works against any backend.",
     "prs": [
       {
         "number": 2460,
@@ -155,9 +199,30 @@
       {
         "number": 2462,
         "merged_at": "2026-12-23T17:36:04Z"
+      },
+      {
+        "number": 2472,
+        "merged_at": "2026-12-26T18:03:04Z"
+      },
+      {
+        "number": 2480,
+        "merged_at": "2026-12-28T16:28:02Z"
+      },
+      {
+        "number": 2488,
+        "merged_at": "2026-12-29T15:43:24Z"
+      },
+      {
+        "number": 2499,
+        "merged_at": "2026-12-30T16:29:28Z"
+      },
+      {
+        "number": 2504,
+        "merged_at": "2027-01-01T17:53:56Z"
       }
     ],
-    "count": 2
+    "count": 7,
+    "window": null
   },
   {
     "rank": null,
@@ -189,21 +254,35 @@
         "merged_at": "2026-12-25T08:15:59Z"
       }
     ],
-    "count": 2
+    "count": 2,
+    "window": null
   },
   {
     "rank": null,
     "repo": "mampfes/hacs_waste_collection_schedule",
     "name": "Waste Collection Schedule (ZVO)",
     "headline": "A collection calendar that moved, read before it emptied",
-    "writeup": "The zvo_com source read a calendar endpoint the provider stops filling at the end of 2026. A new reader fetches the provider's current API and the source reads both, so the dates the old endpoint still covers are kept and the new year arrives.",
+    "writeup": "A collection calendar that moved, read before it emptied. Since 25 December: a waste type is named once in the state when a day holds two bins of it, a recurrence step that cannot advance recurring_from_anchor is rejected, and the response shape check accepts a PEP 604 union like Optional.",
     "prs": [
       {
         "number": 8668,
         "merged_at": "2026-12-25T20:51:53Z"
+      },
+      {
+        "number": 8813,
+        "merged_at": "2026-12-28T17:53:11Z"
+      },
+      {
+        "number": 8874,
+        "merged_at": "2026-12-30T13:51:58Z"
+      },
+      {
+        "number": 8899,
+        "merged_at": "2026-12-31T10:28:13Z"
       }
     ],
-    "count": 1
+    "count": 4,
+    "window": null
   },
   {
     "rank": null,
@@ -228,14 +307,19 @@
     "repo": "optiland/optiland",
     "name": "Optiland",
     "headline": "Derived semi-apertures refresh after an aperture change",
-    "writeup": "Derived semi-apertures recalculate when an aperture changes, and one a person set by hand is left alone, so edge-thickness limits measure the beam as it is now rather than the narrower one it used to be.",
+    "writeup": "Derived semi-apertures recalculate when an aperture changes, and one a person set by hand is left alone, so edge-thickness limits measure the beam as it is now rather than the narrower one it used to be. Reads private glasses from CODE V PRV blocks, so a file exported with private catalog data opens with its glass rather than failing on an unknown name.",
     "prs": [
       {
         "number": 1415,
         "merged_at": "2026-12-22T17:13:55Z"
+      },
+      {
+        "number": 1536,
+        "merged_at": "2026-12-30T16:13:38Z"
       }
     ],
-    "count": 1
+    "count": 2,
+    "window": null
   },
   {
     "rank": null,
@@ -261,6 +345,238 @@
       {
         "number": 225,
         "merged_at": "2026-12-22T17:20:49Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "IBM/lale",
+    "name": "lale",
+    "headline": "Five fixes in the encoders and the schema ranges",
+    "writeup": "The schema keeps its exclusive maximum when an optimizer maximum is supplied, and a bounded range subtracted from one with no maximum leaves the right bound. OneHotEncoder treats a missing categorical value as a category while OrdinalEncoder encodes it as nan, and SelectKBest accepts a 1-D numpy target.",
+    "prs": [
+      {
+        "number": 1455,
+        "merged_at": "2026-12-28T18:09:34Z"
+      },
+      {
+        "number": 1458,
+        "merged_at": "2026-12-29T01:16:18Z"
+      },
+      {
+        "number": 1460,
+        "merged_at": "2026-12-29T19:41:03Z"
+      },
+      {
+        "number": 1463,
+        "merged_at": "2026-12-29T22:30:34Z"
+      },
+      {
+        "number": 1465,
+        "merged_at": "2026-12-30T01:08:43Z"
+      }
+    ],
+    "count": 5
+  },
+  {
+    "rank": null,
+    "repo": "awslabs/llrt",
+    "name": "llrt",
+    "headline": "Two fixes in the runtime's crypto and buffer paths",
+    "writeup": "A subtle crypto operation that fails is rejected with the error the platform raised rather than a rewritten one, and Buffer.prototype.indexOf, lastIndexOf and includes are implemented, so code that searches a buffer stops throwing.",
+    "prs": [
+      {
+        "number": 2051,
+        "merged_at": "2026-12-30T17:43:37Z"
+      },
+      {
+        "number": 2055,
+        "merged_at": "2027-01-01T13:10:17Z"
+      }
+    ],
+    "count": 2
+  },
+  {
+    "rank": null,
+    "repo": "IBM/READI",
+    "name": "READI",
+    "headline": "Two fixes in the identifier reader",
+    "writeup": "Passport labels are matched whatever their case and separator, and ages written as died at age are read as ages, so a record with either form is identified rather than skipped.",
+    "prs": [
+      {
+        "number": 200,
+        "merged_at": "2026-12-28T21:15:32Z"
+      },
+      {
+        "number": 205,
+        "merged_at": "2026-12-28T21:17:37Z"
+      }
+    ],
+    "count": 2
+  },
+  {
+    "rank": null,
+    "repo": "HPE/torch-hammer",
+    "name": "torch-hammer",
+    "headline": "Convolution throughput reported in the unit it names",
+    "writeup": "The conv benchmark divided by milliseconds and printed img/s, overstating throughput a thousandfold; it now divides by seconds.",
+    "prs": [
+      {
+        "number": 68,
+        "merged_at": "2026-12-30T01:39:16Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "GoogleCloudPlatform/cloud-foundation-fabric",
+    "name": "cloud-foundation-fabric",
+    "headline": "FAST CI/CD extras carry their assets",
+    "writeup": "The extras stage copies assets and fast_version.txt, so a pipeline built from the FAST stage no longer fails on a missing file.",
+    "prs": [
+      {
+        "number": 4560,
+        "merged_at": "2026-12-30T08:56:17Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "bloomberg/memray",
+    "name": "memray",
+    "headline": "Four fixes in the tracker and the live view",
+    "writeup": "An --output that expands to an existing file no longer overwrites it silently; the live view's duration starts when the view is shown rather than at import; report files are written as UTF-8 so they work in a non-UTF-8 locale; and undecodable argv or sys.path text is escaped instead of stopping tracking at startup.",
+    "prs": [
+      {
+        "number": 1162,
+        "merged_at": "2026-12-28T17:10:51Z"
+      },
+      {
+        "number": 1165,
+        "merged_at": "2026-12-28T17:38:05Z"
+      },
+      {
+        "number": 1164,
+        "merged_at": "2026-12-28T19:52:12Z"
+      },
+      {
+        "number": 1163,
+        "merged_at": "2026-12-28T21:22:57Z"
+      }
+    ],
+    "count": 4
+  },
+  {
+    "rank": null,
+    "repo": "Unstructured-IO/unstructured",
+    "name": "unstructured",
+    "headline": "Hidden radical degrees survive DOCX parsing",
+    "writeup": "A radical's degree is kept when it is marked hidden, so an equation is not silently simplified on the way out of the document.",
+    "prs": [
+      {
+        "number": 5014,
+        "merged_at": "2026-12-26T06:57:30Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "django-import-export/django-import-export",
+    "name": "django-import-export",
+    "headline": "Import format detected from the file extension",
+    "writeup": "When a browser sends an unknown mimetype, the format is taken from the file extension instead of the import failing.",
+    "prs": [
+      {
+        "number": 2269,
+        "merged_at": "2026-12-27T19:59:52Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "lk-geimfari/mimesis",
+    "name": "mimesis",
+    "headline": "Qatar phone numbers with eight digits",
+    "writeup": "The ar_QA provider generated numbers of the wrong length; it now emits eight-digit Qatar telephone numbers.",
+    "prs": [
+      {
+        "number": 1795,
+        "merged_at": "2026-12-30T08:15:31Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "horejsek/python-fastjsonschema",
+    "name": "python-fastjsonschema",
+    "headline": "$ref resolved only through registered handlers",
+    "writeup": "A $ref is resolved through the handlers the caller registered and nothing else, so a schema cannot reach a resolver it never opted into.",
+    "prs": [
+      {
+        "number": 272,
+        "merged_at": "2026-12-28T18:15:43Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "binref/refinery",
+    "name": "refinery",
+    "headline": "Cardano Shelley enterprise and testnet addresses",
+    "writeup": "The xtw unit detects Cardano Shelley enterprise and testnet addresses alongside the forms it already recognised.",
+    "prs": [
+      {
+        "number": 123,
+        "merged_at": "2026-12-28T13:04:00Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "ebellocchia/bip_utils",
+    "name": "bip_utils",
+    "headline": "DigiByte P2SH and WIF version bytes",
+    "writeup": "The DigiByte network constants were wrong for P2SH and WIF, so an address or key derived for that network did not round-trip; both now carry the values the chain uses.",
+    "prs": [
+      {
+        "number": 193,
+        "merged_at": "2027-01-01T18:34:27Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "django-commons/django-debug-toolbar",
+    "name": "django-debug-toolbar",
+    "headline": "FunctionCall.is_project_func compares path components",
+    "writeup": "The check compared string prefixes, so a path that merely started with the project root was treated as inside it; it now compares path components.",
+    "prs": [
+      {
+        "number": 2589,
+        "merged_at": "2026-12-31T15:34:39Z"
+      }
+    ],
+    "count": 1
+  },
+  {
+    "rank": null,
+    "repo": "mealie-recipes/mealie",
+    "name": "mealie",
+    "headline": "A user can set their own household on hand",
+    "writeup": "Setting the household on hand no longer requires the organize permission, so a user can do it for themselves.",
+    "prs": [
+      {
+        "number": 9513,
+        "merged_at": "2026-12-29T04:28:14Z"
       }
     ],
     "count": 1
