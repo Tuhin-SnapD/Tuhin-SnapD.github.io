@@ -33,7 +33,7 @@
     ],
     projects: [
       'Projects \u2014 Tuhin Chakrabarty',
-      'Fourteen projects from his public repositories: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
+      'Eleven projects from his public repositories: CodeMind, Traceveil, paisa-rs, ModelMesh, shardx and more, each marked as running, built or design only.'
     ],
     oss: [
       'Open source \u2014 Tuhin Chakrabarty',
@@ -41,7 +41,7 @@
     ],
     contact: [
       'Contact \u2014 Tuhin Chakrabarty',
-      'Email, GitHub, LinkedIn, HackerRank, a one-page r\u00e9sum\u00e9 and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.'
+      'Email, GitHub, LinkedIn and HackerRank for Tuhin Chakrabarty, a software engineer in Bengaluru, plus the long-form portfolio.'
     ]
   };
   var ORIGIN = 'https://tuhin.runs-at.dev';
