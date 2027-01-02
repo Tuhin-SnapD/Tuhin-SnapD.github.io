@@ -130,7 +130,7 @@ export const CLOSING = {
     }
   ],
   links: [
-    { label: 'tuhinc.netlify.app', url: 'https://tuhinc.netlify.app' },
+    { label: 'tuhin.is-a.dev', url: 'https://tuhin.is-a.dev' },
     { label: 'github.com/Tuhin-SnapD', url: 'https://github.com/Tuhin-SnapD' }
   ]
 };
