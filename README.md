@@ -96,8 +96,8 @@ short while, but do not rely on it: check the run, then the artifact.
 Verify after any rollback:
 
 ```
-curl -sI https://tuhin-snapd.github.io/ | head -1
-curl -s https://tuhin-snapd.github.io/ | grep -o '<title>[^<]*</title>'
+curl -sI https://tuhin.runs-at.dev/ | head -1
+curl -s https://tuhin.runs-at.dev/ | grep -o '<title>[^<]*</title>'
 ```
 
 The second line is the fastest way to tell which version is live: the title of

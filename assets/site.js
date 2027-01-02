@@ -44,7 +44,7 @@
       'Email, GitHub, LinkedIn, HackerRank, a one-page r\u00e9sum\u00e9 and the long-form portfolio for Tuhin Chakrabarty, software engineer in Bengaluru.'
     ]
   };
-  var ORIGIN = 'https://tuhin-snapd.github.io';
+  var ORIGIN = 'https://tuhin.runs-at.dev';
 
   function setMeta(name) {
     var m = META[name];
