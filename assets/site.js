@@ -235,25 +235,10 @@
       line: 'Rust ledger and three-way reconciliation.',
       url: 'https://github.com/Tuhin-SnapD/paisa-rs'
     },
-    meetingmind: {
-      name: 'MeetingMind',
-      line: 'Local-first meeting assistant.',
-      url: 'https://github.com/Tuhin-SnapD/MeetingMind'
-    },
-    k8s: {
-      name: 'Self-Healing Kubernetes Monitor',
-      line: 'Prometheus alert to recovery action.',
-      url: 'https://github.com/Tuhin-SnapD/Self-Healing-Kubernetes-Monitor'
-    },
     goproxy: {
       name: 'GoProxy',
       line: 'Caching, rate-limited reverse proxy in Go.',
       url: 'https://github.com/Tuhin-SnapD/GoProxy'
-    },
-    multicloud: {
-      name: 'One-Click Multi-Cloud Provisioner',
-      line: 'Terraform and Ansible to AWS or GCP.',
-      url: 'https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner'
     },
     newsmelt: {
       name: 'NewsMelt',
@@ -307,7 +292,7 @@
   var HELP = [
     ['about', 'who I am, in one screen'],
     ['work', 'PayU and Bank of America'],
-    ['projects', 'the fourteen projects'],
+    ['projects', 'the eleven projects'],
     ['oss', 'merged upstream'],
     ['contact', 'email, GitHub, LinkedIn'],
     ['ls', 'list project slugs'],
@@ -751,7 +736,7 @@
 
   var boot = [
     ['TUHIN_OS v1.0 — cold boot', 'dim', 0],
-    ['mounting /projects ............ 14 projects', null, 90],
+    ['mounting /projects ............ 11 projects', null, 90],
     ['mounting /open-source ......... 3 merged upstream', null, 90],
     ['link up. you are talking to a public console.', 'ok', 120],
     ["type 'help' for commands, or use the bar at the bottom.", 'dim', 120]
